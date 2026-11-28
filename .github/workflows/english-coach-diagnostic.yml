@@ -1,0 +1,28 @@
+name: English Coach - verify remote Google execution
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'release-requests/english-coach-diagnostic.json'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clasp
+        run: npm install --global @google/clasp
+      - name: Test whether Apps Script permits remote read-only execution
+        env:
+          CLASP_CREDENTIALS_JSON: ${{ secrets.CLASP_CREDENTIALS_JSON }}
+          SCRIPT_ID: 1RM7ynJPf5CTAHGLjV9Ciud7wFswr8V7B77udf2O0grgwvk070fq9UtRH
+        run: |
+          set -euo pipefail
+          test -n "$CLASP_CREDENTIALS_JSON"
+          printf '%s' "$CLASP_CREDENTIALS_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+          trap 'rm -f "$HOME/.clasprc.json"' EXIT
+          printf '{"scriptId":"%s"}\n' "$SCRIPT_ID" > .clasp.json
+          echo "Testing read-only status through clasp, no trigger or property changes."
+          clasp run-function englishCoachStatus || { echo "::warning::Remote execution requires Apps Script executable and OAuth authorization."; exit 2; }
