@@ -2053,11 +2053,36 @@ function englishCoachTick() {
     if(!topic)return {ok:false,configured:false,
       message:'Сначала задай ENGLISH_COACH_NTFY_TOPIC в свойствах скрипта.'};
     const now=new Date(),calendar=englishCoachCalendar_(now);
+    // One-time real end-to-end smoke test requested by the parent after setup.
+    // This runs ONLY from the installed timer in Google Apps Script, not from
+    // ChatGPT or a public HTTP endpoint. Never leaks the ntfy topic into GitHub.
+    // Test messages are NOT scored and are NOT counted as daily reminders.
+    const smokeAllowed=calendar.minuteOfDay>=7*60 &&
+      calendar.minuteOfDay<21*60+30;
+    let smokePushSent=false,smokeGroupSent=false;
+    if(smokeAllowed) {
+      if(props.getProperty('ENGLISH_COACH_SMOKE_V27_PUSH')!=='sent') {
+        try {
+          englishCoachSendNtfy_(topic,'English Coach · ТЕСТ №3',
+            'Артём, это проверка автоматических уведомлений! Если ты видишь это сообщение, English Coach запущен. Открой свой тест.');
+          props.setProperty('ENGLISH_COACH_SMOKE_V27_PUSH','sent');
+          smokePushSent=true;
+        }catch(e){console.error('English Coach ntfy smoke: '+String(e));}
+      }
+      if(props.getProperty('ENGLISH_COACH_SMOKE_V27_GROUP')!=='sent') {
+        try {
+          englishCoachSendFamilyReport_(
+            '🧪 English Coach · ТЕСТ №3. Проверяем автоматическую отправку отчётов в семейный Telegram. Баллы и результаты Артёма не изменены.');
+          props.setProperty('ENGLISH_COACH_SMOKE_V27_GROUP','sent');
+          smokeGroupSent=true;
+        }catch(e){console.error('English Coach Telegram smoke: '+String(e));}
+      }
+    }
     const state=englishCoachState_(props,calendar.date);
     const stats=englishCoachStats_(getOrCreateSheet_(),calendar.date);
     const decision=englishCoachDecision_(now.getTime(),calendar,stats,state);
     let pushSent=false,reportSent=false;
-    if(decision.shouldPush) {
+    if(decision.shouldPush && !smokePushSent) {
       const remaining=Math.max(0,ENGLISH_COACH_DAILY_GOAL_-stats.perfectToday);
       const text=stats.attemptsToday===0?
         'Артём, пора на английский! Сегодня цель — 2 теста без ошибок. Открой задание и попробуй заработать 80 баллов.' :
@@ -2089,7 +2114,8 @@ function englishCoachTick() {
     return {ok:true,configured:true,date:calendar.date,
       attemptsToday:stats.attemptsToday,perfectToday:stats.perfectToday,
       finished:stats.finished,pushCount:state.pushCount,pushSent:pushSent,
-      reportSent:reportSent};
+      reportSent:reportSent,smokePushSent:smokePushSent,
+      smokeGroupSent:smokeGroupSent};
   }finally{lock.releaseLock();}
 }
 
