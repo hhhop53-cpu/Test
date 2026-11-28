@@ -2107,6 +2107,15 @@ function installEnglishCoach() {
   return 'English Coach включён: проверки каждые 15 минут, окно 07:00–21:30 (Краснодар).';
 }
 
+// Pause English Coach without removing unrelated script triggers.
+function stopEnglishCoach() {
+  const matches=ScriptApp.getProjectTriggers().filter(function(trigger){
+    return trigger.getHandlerFunction()==='englishCoachTick';
+  });
+  matches.forEach(function(trigger){ScriptApp.deleteTrigger(trigger);});
+  return 'English Coach остановлен. Удалено собственных триггеров: '+matches.length;
+}
+
 // Manual diagnostics. Does not count as a reminder or change test rewards.
 function testEnglishCoachPush() {
   const topic=PropertiesService.getScriptProperties().getProperty(ENGLISH_COACH_TOPIC_KEY_);
