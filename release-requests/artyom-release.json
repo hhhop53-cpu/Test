@@ -1,5 +1,6 @@
 {
   "action": "publish_artyom",
   "code_blob_sha": "fb7022bce33d525461ffe52cc3684d6def67a870",
-  "dashboard_blob_sha": "74ce21a3c57f2c06c3083c7b470b5afb51b6ae7e"
+  "dashboard_blob_sha": "74ce21a3c57f2c06c3083c7b470b5afb51b6ae7e",
+  "retry": "fix odd set validation"
 }
