@@ -1444,6 +1444,9 @@ function handleGetTest_(e) {
 // GitHub Pages использует action=getTest и action=submit через JSONP.
 function doGet(e) {
   const action = e && e.parameter ? String(e.parameter.action || '') : '';
+  if (action === 'englishCoachHealth') {
+    return jsonpOutput_(String(e.parameter.callback || ''),englishCoachHealth_());
+  }
   if (action === 'getTest') return handleGetTest_(e);
   if (action === 'getRewards') {
     let response;
@@ -2045,13 +2048,20 @@ function englishCoachState_(props,dayKey) {
 }
 
 function englishCoachTick() {
+  // Read-only diagnostic timestamps, no personal data or secrets.
+  const monitorProps=PropertiesService.getScriptProperties();
+  monitorProps.setProperty('ENGLISH_COACH_LAST_TICK_AT',
+    new Date().toISOString());
+  monitorProps.setProperty('ENGLISH_COACH_LAST_TICK_ERROR','');
   const lock=LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const props=PropertiesService.getScriptProperties();
     const topic=props.getProperty(ENGLISH_COACH_TOPIC_KEY_);
-    if(!topic)return {ok:false,configured:false,
-      message:'Сначала задай ENGLISH_COACH_NTFY_TOPIC в свойствах скрипта.'};
+    if(!topic) {
+      props.setProperty('ENGLISH_COACH_LAST_TICK_ERROR','topic_missing');
+      return {ok:false,configured:false,message:'Тема ntfy не настроена.'};
+    }
     const now=new Date(),calendar=englishCoachCalendar_(now);
     // One-time real end-to-end smoke test requested by the parent after setup.
     // This runs ONLY from the installed timer in Google Apps Script, not from
@@ -2067,7 +2077,11 @@ function englishCoachTick() {
             'Артём, это проверка автоматических уведомлений! Если ты видишь это сообщение, English Coach запущен. Открой свой тест.');
           props.setProperty('ENGLISH_COACH_SMOKE_V27_PUSH','sent');
           smokePushSent=true;
-        }catch(e){console.error('English Coach ntfy smoke: '+String(e));}
+        }catch(e){
+          props.setProperty('ENGLISH_COACH_SMOKE_PUSH_ERROR',
+            'http_or_permissions_error');
+          console.error('English Coach ntfy smoke: '+String(e));
+        }
       }
       if(props.getProperty('ENGLISH_COACH_SMOKE_V27_GROUP')!=='sent') {
         try {
@@ -2075,7 +2089,11 @@ function englishCoachTick() {
             '🧪 English Coach · ТЕСТ №3. Проверяем автоматическую отправку отчётов в семейный Telegram. Баллы и результаты Артёма не изменены.');
           props.setProperty('ENGLISH_COACH_SMOKE_V27_GROUP','sent');
           smokeGroupSent=true;
-        }catch(e){console.error('English Coach Telegram smoke: '+String(e));}
+        }catch(e){
+          props.setProperty('ENGLISH_COACH_SMOKE_GROUP_ERROR',
+            'group_or_credentials_error');
+          console.error('English Coach Telegram smoke: '+String(e));
+        }
       }
     }
     const state=englishCoachState_(props,calendar.date);
@@ -2116,6 +2134,11 @@ function englishCoachTick() {
       finished:stats.finished,pushCount:state.pushCount,pushSent:pushSent,
       reportSent:reportSent,smokePushSent:smokePushSent,
       smokeGroupSent:smokeGroupSent};
+  }catch(e) {
+    monitorProps.setProperty('ENGLISH_COACH_LAST_TICK_ERROR',
+      'execution_error');
+    console.error('English Coach tick failed: '+String(e));
+    throw e;
   }finally{lock.releaseLock();}
 }
 
@@ -2153,6 +2176,34 @@ function testEnglishCoachPush() {
 function testEnglishCoachFamilyReport() {
   englishCoachSendFamilyReport_('📚 English Coach · проверка: семейный Telegram-отчёт подключён.');
   return 'Проверочное сообщение отправлено в настроенный Telegram-чат.';
+}
+
+// Public read-only health for troubleshooting; never contains channel names,
+// tokens, group IDs, student scores, test history, or identifiers.
+function englishCoachHealth_() {
+  const props=PropertiesService.getScriptProperties();
+  let triggerState='unknown';
+  try {
+    triggerState=ScriptApp.getProjectTriggers().some(function(t) {
+      return t.getHandlerFunction()==='englishCoachTick';
+    })?'installed':'absent';
+  }catch(e){triggerState='permission_unavailable';}
+  return {
+    ok:true,
+    triggerState:triggerState,
+    topicConfigured:Boolean(props.getProperty(ENGLISH_COACH_TOPIC_KEY_)),
+    telegramTokenConfigured:Boolean(props.getProperty('TELEGRAM_BOT_TOKEN')),
+    telegramChatConfigured:Boolean(
+      props.getProperty(ENGLISH_COACH_GROUP_KEY_)||
+      props.getProperty('TELEGRAM_CHAT_ID')),
+    familyGroupOverrideConfigured:Boolean(props.getProperty(ENGLISH_COACH_GROUP_KEY_)),
+    lastTickAt:props.getProperty('ENGLISH_COACH_LAST_TICK_AT')||null,
+    lastTickError:props.getProperty('ENGLISH_COACH_LAST_TICK_ERROR')||null,
+    smokePushAccepted:props.getProperty('ENGLISH_COACH_SMOKE_V27_PUSH')==='sent',
+    smokeGroupAccepted:props.getProperty('ENGLISH_COACH_SMOKE_V27_GROUP')==='sent',
+    smokePushError:props.getProperty('ENGLISH_COACH_SMOKE_PUSH_ERROR')||null,
+    smokeGroupError:props.getProperty('ENGLISH_COACH_SMOKE_GROUP_ERROR')||null
+  };
 }
 
 function englishCoachStatus() {
