@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 30;
+const TOTAL_SETS = 35;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -882,7 +882,7 @@ function retryRoundForSet_(setNumber) {
 }
 
 function buildNewAdverbQuestions_(setNumber, round) {
-  if (!Number.isInteger(setNumber) || setNumber < 16 || setNumber > 30 ||
+  if (!Number.isInteger(setNumber) || setNumber < 16 || setNumber > 35 ||
       !Number.isSafeInteger(round) || round < 0) {
     throw new Error('Некорректный новый набор наречий.');
   }
@@ -942,13 +942,13 @@ function buildNewAdverbQuestions_(setNumber, round) {
   }
   return questions;
 }
-[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30].forEach(function(setNumber) {
+[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35].forEach(function(setNumber) {
   TEST_SETS.push({
     title: setNumber <= 20
       ? 'Наречия A2–B1 · Новый блок · Набор ' + (setNumber - 15) + ' из 5'
       : setNumber <= 25
       ? 'Наречия A2–B1 · Финальное закрепление · Набор ' + (setNumber - 20) + ' из 5'
-      : 'Наречия и фразовые глаголы A2–B1 · Закрепление · Набор ' + (setNumber - 25) + ' из 5',
+      : setNumber > 30 ? 'Наречия и словообразование A2–B1 · Повторение · Набор ' + (setNumber - 30) + ' из 5' : 'Наречия и фразовые глаголы A2–B1 · Закрепление · Набор ' + (setNumber - 25) + ' из 5',
     questions: buildNewAdverbQuestions_(setNumber, 0)
   });
 });
@@ -1391,7 +1391,26 @@ function unlockNextAdverbsAfterVerifiedSet25_() {
   if (completed25) props.setProperty(PROGRESS_KEY, '25');
 }
 
+function unlockNextAdverbsAfterVerifiedSet30_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(PROGRESS_KEY) !== '29') return;
+  const sheet = getOrCreateSheet_();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const attempts = sheet.getRange(2, 9, lastRow - 1, 1).getValues();
+  const completed30 = attempts.some(function(row) {
+    try {
+      const d = JSON.parse(String(row[0] || '{}'));
+      return d.student === 'Артём' && Number(d.setNumber) === 30 &&
+        d.verified === true && d.passed === true &&
+        Number(d.score) === 25 && Number(d.total) === 25;
+    } catch(ignore) {return false;}
+  });
+  if (completed30) props.setProperty(PROGRESS_KEY, '30');
+}
+
 function currentSetPayload_() {
+  unlockNextAdverbsAfterVerifiedSet30_();
   unlockNextAdverbsAfterVerifiedSet15_();
   unlockNextAdverbsAfterVerifiedSet20_();
   unlockNextAdverbsAfterVerifiedSet25_();
