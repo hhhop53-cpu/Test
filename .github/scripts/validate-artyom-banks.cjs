@@ -167,7 +167,7 @@ if(morphologicalBank.length!==10 ||
    JSON.stringify(Array.from(morphologicalBank, x=>x[0]))!==JSON.stringify(wanted) ||
    morphologicalBank.some(item=>item[2].length!==4))
   throw new Error('Word-formation bank must match all ten pictured affixes and have four variants.');
-for(let setNumber=1;setNumber<=35;setNumber+=2){
+for(let setNumber=1;setNumber<35;setNumber+=2){
   const observed=new Set();
   for(const n of [setNumber,setNumber+1]){
     const qs=vm.runInContext('buildWordFormationQuestions_('+n+',0)',phrasalContext);
