@@ -6,7 +6,9 @@ function makeHarness(time,ready=true) {
   const propsMap=new Map([
     ['ENGLISH_COACH_NTFY_TOPIC',ready?'artyomtesttopicwithsufficientlength42':''],
     ['TELEGRAM_BOT_TOKEN','fake-test-token'],
-    ['TELEGRAM_CHAT_ID','-1000000000000']
+    ['TELEGRAM_CHAT_ID','-1000000000000'],
+    ['ENGLISH_COACH_SMOKE_V27_PUSH','sent'],
+    ['ENGLISH_COACH_SMOKE_V27_GROUP','sent']
   ]);
   const props={
     getProperty:k=>propsMap.has(k)?propsMap.get(k):null,
@@ -66,6 +68,23 @@ function makeHarness(time,ready=true) {
   }
   return {propsMap,rows,attempt,run,sent,setNow:time=>{nowMs=new Date(time).getTime();}};
 }
+
+// Test actual one-shot delivery from the timer, independent of five-hour rules.
+const smoke=makeHarness('2026-11-28T05:00:00Z'); // 08:00 Krasnodar
+smoke.propsMap.delete('ENGLISH_COACH_SMOKE_V27_PUSH');
+smoke.propsMap.delete('ENGLISH_COACH_SMOKE_V27_GROUP');
+const smokeResult=smoke.run('englishCoachTick()');
+assert.equal(smokeResult.smokePushSent,true);
+assert.equal(smokeResult.smokeGroupSent,true);
+assert.equal(smokeResult.pushCount,0);
+assert.equal(smoke.sent.length,2);
+assert.equal(JSON.parse(smoke.sent[0].options.payload).title,
+  'English Coach · ТЕСТ №3');
+assert(smoke.sent[1].options.payload.text.includes('ТЕСТ №3'));
+assert.equal(smoke.run('englishCoachTick()').smokePushSent,false);
+assert.equal(smoke.sent.length,2);
+smoke.setNow('2026-11-28T19:00:00Z');
+assert.equal(smoke.run('englishCoachTick()').smokePushSent,false);
 
 const noConfig=makeHarness('2026-11-28T09:00:00Z',false);
 assert.equal(noConfig.run('englishCoachTick()').configured,false);
@@ -131,3 +150,4 @@ assert.equal(atNight.run('englishCoachStatus()').remindersToday,1);
 console.log('PASS: opt-in topic, 07:00–21:30 Krasnodar window, five-hour inactivity, two pushes, daily reset.');
 console.log('PASS: 2 perfect tests stop reminders; failed attempts reset timer; completed last test suppresses pushes.');
 console.log('PASS: ntfy click opens original test; Telegram family report once per day; no retroactive scoring changes.');
+console.log('PASS: one-time real timer-driven smoke sends ntfy + family Telegram exactly once, without changing reward or daily push counters.');
