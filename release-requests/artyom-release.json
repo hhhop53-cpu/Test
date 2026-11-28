@@ -1,7 +1,5 @@
 {
   "action": "publish_artyom",
-  "code_blob_sha": "5504ce2a14f4489ce8fe6981919ad525682c114f",
-  "dashboard_blob_sha": "74ce21a3c57f2c06c3083c7b470b5afb51b6ae7e",
-  "release_id": "english-coach-read-only-health-check-2026-11-28",
-  "reason": "Add safe English Coach health endpoint to diagnose whether the authorized Apps Script 15-minute trigger exists and has executed, along with ntfy and family Telegram acceptance booleans; no secrets, student history, or scores disclosed."
+  "code_blob_sha": "fb7022bce33d525461ffe52cc3684d6def67a870",
+  "dashboard_blob_sha": "74ce21a3c57f2c06c3083c7b470b5afb51b6ae7e"
 }
