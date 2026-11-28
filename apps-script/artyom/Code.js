@@ -1925,3 +1925,212 @@ function auditArtyomRewardBalance() {
   Logger.log(JSON.stringify(summary));
   return summary;
 }
+
+
+/* --------------------------------------------------------------------------
+ * English Coach — opt-in reminders, separate from test scoring.
+ *
+ * Security: the ntfy topic is NEVER stored in this public GitHub source.
+ * Configure the topic as the ENGLISH_COACH_NTFY_TOPIC script property in the
+ * private Google Apps Script editor. Existing Telegram credentials are reused.
+ *
+ * To enable, run installEnglishCoach() once in the Apps Script editor after
+ * configuring the topic. Publishing this source alone does NOT start triggers.
+ * ------------------------------------------------------------------------ */
+
+const ENGLISH_COACH_TIMEZONE_ = 'Europe/Moscow'; // Krasnodar, UTC+3
+const ENGLISH_COACH_STATE_KEY_ = 'ENGLISH_COACH_DAILY_STATE_V1';
+const ENGLISH_COACH_TOPIC_KEY_ = 'ENGLISH_COACH_NTFY_TOPIC';
+const ENGLISH_COACH_GROUP_KEY_ = 'ENGLISH_COACH_TELEGRAM_GROUP_ID';
+const ENGLISH_COACH_TEST_URL_ = 'https://hhhop53-cpu.github.io/Test/';
+const ENGLISH_COACH_DAILY_GOAL_ = 2;
+const ENGLISH_COACH_MAX_PUSHES_ = 2;
+const ENGLISH_COACH_GAP_MS_ = 5 * 60 * 60 * 1000;
+
+function englishCoachCalendar_(at) {
+  const date = Utilities.formatDate(at, ENGLISH_COACH_TIMEZONE_, 'yyyy-MM-dd');
+  const hour = Number(Utilities.formatDate(at, ENGLISH_COACH_TIMEZONE_, 'HH'));
+  const minute = Number(Utilities.formatDate(at, ENGLISH_COACH_TIMEZONE_, 'mm'));
+  // Krasnodar has a fixed UTC+3 year round, unlike the phone's location.
+  const morningMs = new Date(date + 'T07:00:00+03:00').getTime();
+  return {date:date,minuteOfDay:hour*60+minute,morningMs:morningMs};
+}
+
+// Independent of network / Google APIs so boundary rules can be simulated.
+function englishCoachDecision_(nowMs,calendar,stats,state) {
+  const lastPushMs = Number(state.lastPushMs || 0);
+  const lastAttemptMs = Number(stats.lastAttemptMs || 0);
+  const lastActivityMs = Math.max(calendar.morningMs,lastAttemptMs,lastPushMs);
+  const withinWindow = calendar.minuteOfDay >= 7*60 &&
+    calendar.minuteOfDay < 21*60+30;
+  const shouldPush = withinWindow && !stats.finished &&
+    stats.perfectToday < ENGLISH_COACH_DAILY_GOAL_ &&
+    (Number(state.pushCount)||0) < ENGLISH_COACH_MAX_PUSHES_ &&
+    nowMs - lastActivityMs >= ENGLISH_COACH_GAP_MS_;
+  const shouldReport = calendar.minuteOfDay >= 21*60+30 &&
+    !state.reportSent;
+  return {shouldPush:shouldPush,shouldReport:shouldReport,
+    lastActivityMs:lastActivityMs};
+}
+
+// Scan verified, deduplicated, server-recorded attempts. A failed attempt
+// counts as learning activity; only 100% counts toward the daily success goal.
+function englishCoachStats_(sheet,dayKey) {
+  const count=sheet.getLastRow();
+  const recent=count>=2?sheet.getRange(Math.max(2,count-999),1,
+    Math.min(count-1,999),13).getValues():[];
+  const seen={};
+  let attemptsToday=0,perfectToday=0,lastAttemptMs=0,lastScore='',finished=false;
+  recent.forEach(function(r) {
+    if(!(r[0] instanceof Date) || isNaN(r[0].getTime()))return;
+    const id=String(r[9]||'');
+    if(!id || seen[id])return;
+    let details={};
+    try{details=JSON.parse(String(r[8]||'{}'));}catch(ignore){return;}
+    if(!details||details.student!=='Артём'||details.verified!==true)return;
+    seen[id]=true;
+    const score=Number(r[4]),total=Number(r[5]);
+    const pass=Number.isFinite(score)&&Number.isFinite(total)&&total>=15&&score===total;
+    if(Number(details.setNumber)===TOTAL_SETS && pass)finished=true;
+    if(Utilities.formatDate(r[0],ENGLISH_COACH_TIMEZONE_,'yyyy-MM-dd')!==dayKey)return;
+    attemptsToday++;
+    if(pass)perfectToday++;
+    const ms=r[0].getTime();
+    if(ms>lastAttemptMs){lastAttemptMs=ms;lastScore=score+'/'+total;}
+  });
+  return {attemptsToday:attemptsToday,perfectToday:perfectToday,
+    lastAttemptMs:lastAttemptMs,lastScore:lastScore,finished:finished};
+}
+
+function englishCoachSendNtfy_(topic, title, message) {
+  if(!/^[A-Za-z0-9_-]{16,120}$/.test(String(topic||''))) {
+    throw new Error('ENGLISH_COACH_NTFY_TOPIC не задан или некорректен.');
+  }
+  const payload={topic:topic,title:title,message:message,
+    priority:3,tags:['books'],click:ENGLISH_COACH_TEST_URL_};
+  const response=UrlFetchApp.fetch('https://ntfy.sh',{
+    method:'post',contentType:'application/json; charset=utf-8',
+    payload:JSON.stringify(payload),muteHttpExceptions:true
+  });
+  const http=response.getResponseCode();
+  if(http<200||http>=300)throw new Error('ntfy HTTP '+http);
+  return true;
+}
+
+function englishCoachSendFamilyReport_(message) {
+  const props=PropertiesService.getScriptProperties();
+  const token=props.getProperty('TELEGRAM_BOT_TOKEN');
+  const chatId=props.getProperty(ENGLISH_COACH_GROUP_KEY_)||
+    props.getProperty('TELEGRAM_CHAT_ID');
+  if(!token||!chatId)throw new Error('Для семейного отчёта не настроен Telegram-бот или ID группы.');
+  const response=UrlFetchApp.fetch('https://api.telegram.org/bot'+token+'/sendMessage',{
+    method:'post',payload:{chat_id:chatId,text:message},
+    muteHttpExceptions:true
+  });
+  let result;
+  try{result=JSON.parse(response.getContentText());}
+  catch(e){throw new Error('Telegram вернул некорректный JSON.');}
+  if(response.getResponseCode()<200||response.getResponseCode()>=300||!result.ok)
+    throw new Error('Telegram не принял отчёт: HTTP '+response.getResponseCode());
+  return true;
+}
+
+function englishCoachState_(props,dayKey) {
+  let state={};
+  try{state=JSON.parse(props.getProperty(ENGLISH_COACH_STATE_KEY_)||'{}');}
+  catch(ignore){}
+  if(state.date!==dayKey)return {date:dayKey,pushCount:0,lastPushMs:0,reportSent:false};
+  return {date:dayKey,pushCount:Math.max(0,Number(state.pushCount)||0),
+    lastPushMs:Math.max(0,Number(state.lastPushMs)||0),reportSent:state.reportSent===true};
+}
+
+function englishCoachTick() {
+  const lock=LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props=PropertiesService.getScriptProperties();
+    const topic=props.getProperty(ENGLISH_COACH_TOPIC_KEY_);
+    if(!topic)return {ok:false,configured:false,
+      message:'Сначала задай ENGLISH_COACH_NTFY_TOPIC в свойствах скрипта.'};
+    const now=new Date(),calendar=englishCoachCalendar_(now);
+    const state=englishCoachState_(props,calendar.date);
+    const stats=englishCoachStats_(getOrCreateSheet_(),calendar.date);
+    const decision=englishCoachDecision_(now.getTime(),calendar,stats,state);
+    let pushSent=false,reportSent=false;
+    if(decision.shouldPush) {
+      const remaining=Math.max(0,ENGLISH_COACH_DAILY_GOAL_-stats.perfectToday);
+      const text=stats.attemptsToday===0?
+        'Артём, пора на английский! Сегодня цель — 2 теста без ошибок. Открой задание и попробуй заработать 80 баллов.' :
+        'Артём, пора продолжить английский! До цели осталось тестов: '+remaining+'. Открывай следующий тест.';
+      englishCoachSendNtfy_(topic,'English Coach · пора заниматься',text);
+      state.pushCount++;
+      state.lastPushMs=now.getTime();
+      // Commit before the report, to avoid double push if Telegram is offline.
+      props.setProperty(ENGLISH_COACH_STATE_KEY_,JSON.stringify(state));
+      pushSent=true;
+    }
+    if(decision.shouldReport) {
+      const summary=stats.finished?'Все доступные тесты пройдены. Нужен новый набор.':
+        stats.perfectToday>=ENGLISH_COACH_DAILY_GOAL_?'Дневная цель выполнена!':'Дневная цель пока не выполнена.';
+      const report=[
+        '📚 English Coach · Артём · '+calendar.date,
+        '🎯 Цель: '+ENGLISH_COACH_DAILY_GOAL_+' теста на 100%',
+        '✅ Успешно: '+stats.perfectToday,
+        '📝 Попыток: '+stats.attemptsToday,
+        '🔔 Напоминаний: '+state.pushCount+'/'+ENGLISH_COACH_MAX_PUSHES_,
+        stats.lastScore?'📊 Последний результат: '+stats.lastScore:'📊 Сегодня попыток пока нет.',
+        '📌 '+summary
+      ].join('\n');
+      englishCoachSendFamilyReport_(report);
+      state.reportSent=true;
+      props.setProperty(ENGLISH_COACH_STATE_KEY_,JSON.stringify(state));
+      reportSent=true;
+    }
+    return {ok:true,configured:true,date:calendar.date,
+      attemptsToday:stats.attemptsToday,perfectToday:stats.perfectToday,
+      finished:stats.finished,pushCount:state.pushCount,pushSent:pushSent,
+      reportSent:reportSent};
+  }finally{lock.releaseLock();}
+}
+
+// Manual one-time activation; it needs permission granted by the Google owner.
+// Does not delete any unrelated user's triggers.
+function installEnglishCoach() {
+  const props=PropertiesService.getScriptProperties();
+  const topic=props.getProperty(ENGLISH_COACH_TOPIC_KEY_);
+  if(!/^[A-Za-z0-9_-]{16,120}$/.test(String(topic||'')))
+    throw new Error('Добавь ENGLISH_COACH_NTFY_TOPIC в свойства скрипта.');
+  const exists=ScriptApp.getProjectTriggers().some(function(trigger){
+    return trigger.getHandlerFunction()==='englishCoachTick';
+  });
+  if(!exists)ScriptApp.newTrigger('englishCoachTick').timeBased().everyMinutes(15).create();
+  return 'English Coach включён: проверки каждые 15 минут, окно 07:00–21:30 (Краснодар).';
+}
+
+// Manual diagnostics. Does not count as a reminder or change test rewards.
+function testEnglishCoachPush() {
+  const topic=PropertiesService.getScriptProperties().getProperty(ENGLISH_COACH_TOPIC_KEY_);
+  englishCoachSendNtfy_(topic,'English Coach · проверка автоматической связи',
+    'Артём, всё подключено! Это проверочное уведомление с сервера твоих тестов.');
+  return 'Тестовое push отправлено на телефон Артёма.';
+}
+
+function testEnglishCoachFamilyReport() {
+  englishCoachSendFamilyReport_('📚 English Coach · проверка: семейный Telegram-отчёт подключён.');
+  return 'Проверочное сообщение отправлено в настроенный Telegram-чат.';
+}
+
+function englishCoachStatus() {
+  const props=PropertiesService.getScriptProperties();
+  const now=new Date(),calendar=englishCoachCalendar_(now);
+  const state=englishCoachState_(props,calendar.date);
+  const stats=englishCoachStats_(getOrCreateSheet_(),calendar.date);
+  const installed=ScriptApp.getProjectTriggers().some(function(trigger){
+    return trigger.getHandlerFunction()==='englishCoachTick';
+  });
+  return {installed:installed,topicConfigured:Boolean(props.getProperty(ENGLISH_COACH_TOPIC_KEY_)),
+    date:calendar.date,attemptsToday:stats.attemptsToday,
+    perfectToday:stats.perfectToday,finished:stats.finished,
+    remindersToday:state.pushCount,reportSent:state.reportSent};
+}
+
