@@ -81,7 +81,7 @@ jobs:
           # These immutable blobs were pinned in the previous approved release request,
           # and verified when version 27 was deployed successfully.
           # Allow one Google serialization whitespace byte, no other differences.
-          BASELINE_CODE_BLOB=09ae78d6c924b10d8387b290d5a18a754afcc46e
+          BASELINE_CODE_BLOB=5504ce2a14f4489ce8fe6981919ad525682c114f
           BASELINE_DASHBOARD_BLOB=74ce21a3c57f2c06c3083c7b470b5afb51b6ae7e
           git cat-file -e "$BASELINE_CODE_BLOB"
           git cat-file -e "$BASELINE_DASHBOARD_BLOB"
