@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 40;
+const TOTAL_SETS = 45;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -1113,7 +1113,23 @@ function buildSuffixQuestions_(setNumber,round) {
 }
 for(let n=36;n<=40;n++) TEST_SETS.push({title:'English Suffixes A2–B1 · Набор '+(n-35)+' из 5',questions:[]});
 
+const PREFIX_GROUPS_=[["re-",[["use","reuse","использовать повторно"],["work","rework","переработать"],["play","replay","проиграть повторно"],["think","rethink","обдумать заново"],["write","rewrite","переписать"],["read","reread","перечитать"]]],["un-",[["used","unused","неиспользованный"],["helpful","unhelpful","не помогающий"],["successful","unsuccessful","неуспешный"],["happy","unhappy","несчастный"],["fair","unfair","несправедливый"],["safe","unsafe","небезопасный"]]],["mis-",[["use","misuse","использовать неправильно"],["manage","mismanage","плохо управлять"],["read","misread","прочитать неправильно"],["understand","misunderstand","неправильно понять"],["spell","misspell","написать с ошибкой"],["judge","misjudge","неверно оценить"]]],["over-",[["work","overwork","работать чрезмерно"],["think","overthink","слишком много обдумывать"],["cook","overcook","переварить пищу"],["pay","overpay","переплатить"],["eat","overeat","переедать"],["sleep","oversleep","проспать"]]]];
+function buildMixedAffixQuestions_(n,r){
+ const out=[]; const offset=n-41;
+ for(let j=0;j<15;j++){
+ const g=PREFIX_GROUPS_[(j+offset+r)%4], a=g[1][(Math.floor(j/4)+offset+r)%6];
+ const [base,word,ru]=a; const mode=Math.floor(j/5); let prompt,correct,wrong;
+ if(mode===0){prompt='Выбери слово со значением «'+ru+'» (основа: '+base+')';correct=word;wrong=PREFIX_GROUPS_.filter(x=>x!==g).map(x=>x[0].slice(0,-1)+base);}
+ else if(mode===1){prompt='EN → RU: '+word;correct=ru;wrong=PREFIX_GROUPS_.filter(x=>x!==g).map(x=>x[1][(Math.floor(j/4)+offset+r)%6][2]);}
+ else {prompt='Какая приставка образует '+word+' от '+base+'?';correct=g[0];wrong=PREFIX_GROUPS_.filter(x=>x!==g).map(x=>x[0]);}
+ const idx=(j+offset+r)%4;wrong.splice(idx,0,correct);out.push(q_('Prefixes · '+g[0],prompt,...wrong,idx,word+' — '+ru+'.'));
+ }
+ const suffix=buildSuffixQuestions_(36+offset,r);out.push(...suffix.slice(0,5),...suffix.slice(15,20));return out;
+}
+for(let n=41;n<=45;n++)TEST_SETS.push({title:'Prefixes & Suffixes A2–B1 · Набор '+(n-40)+' из 5',questions:[]});
+
 function buildSetQuestions_(setNumber) {
+ if(setNumber>=41)return buildMixedAffixQuestions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=36) return buildSuffixQuestions_(setNumber,retryRoundForSet_(setNumber)).map(function(q,i){return Object.assign({id:'q'+String(i+1).padStart(2,'0')},q);});
   const set = TEST_SETS[setNumber - 1];
   const source = setNumber >= 16 ? buildNewAdverbQuestions_(setNumber, retryRoundForSet_(setNumber)) : (set && set.questions);
@@ -1445,7 +1461,26 @@ function unlockNextAdverbsAfterVerifiedSet35_() {
   if (completed35) props.setProperty(PROGRESS_KEY, '35');
 }
 
+function unlockNextAdverbsAfterVerifiedSet40_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(PROGRESS_KEY) !== '39') return;
+  const sheet = getOrCreateSheet_();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const attempts = sheet.getRange(2, 9, lastRow - 1, 1).getValues();
+  const completed40 = attempts.some(function(row) {
+    try {
+      const d = JSON.parse(String(row[0] || '{}'));
+      return d.student === 'Артём' && Number(d.setNumber) === 40 &&
+        d.verified === true && d.passed === true &&
+        Number(d.score) === 25 && Number(d.total) === 25;
+    } catch(ignore) {return false;}
+  });
+  if (completed40) props.setProperty(PROGRESS_KEY, '40');
+}
+
 function currentSetPayload_() {
+ unlockNextAdverbsAfterVerifiedSet40_();
  unlockNextAdverbsAfterVerifiedSet35_();
   unlockNextAdverbsAfterVerifiedSet30_();
   unlockNextAdverbsAfterVerifiedSet15_();
