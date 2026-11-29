@@ -81,7 +81,7 @@ jobs:
           # These immutable blobs were pinned in the previous approved release request,
           # and verified when version 27 was deployed successfully.
           # Allow one Google serialization whitespace byte, no other differences.
-          BASELINE_CODE_BLOB=969661a22cfc6d8f63f6e3f3562a933bb3484328
+          BASELINE_CODE_BLOB=659704047b97ab7488d161a37f3439428116731f
           BASELINE_DASHBOARD_BLOB=74ce21a3c57f2c06c3083c7b470b5afb51b6ae7e
           git cat-file -e "$BASELINE_CODE_BLOB"
           git cat-file -e "$BASELINE_DASHBOARD_BLOB"
@@ -149,9 +149,11 @@ jobs:
               raise RuntimeError('Invalid/duplicate questions in live server.')
           if any('correctIndex' in q or 'explanation' in q for q in qs):
               raise RuntimeError('Answer key exposed in live API.')
-          if data.get('totalSets') != 45:
-              raise RuntimeError('Expected 45 sets.')
-          if data.get('setNumber',0)>=41 and sum(q.get('type','').startswith('Prefixes · ') for q in qs)!=15:
+          if data.get('totalSets') != 55:
+              raise RuntimeError('Expected 55 sets.')
+          if data.get('setNumber',0)>=46 and any(not q.get('type','').startswith('Phrasal verbs · ') for q in qs):
+              raise RuntimeError('Expected phrasal verbs only.')
+          if 41<=data.get('setNumber',0)<46 and sum(q.get('type','').startswith('Prefixes · ') for q in qs)!=15:
               raise RuntimeError('Expected 15 prefix questions.')
           if 36<=data.get('setNumber',0)<41 and any(not q.get('type','').startswith('Suffixes · ') for q in qs):
               raise RuntimeError('Expected suffix-only questions.')
