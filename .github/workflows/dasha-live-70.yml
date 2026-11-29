@@ -1,0 +1,22 @@
+name: Dasha live 61 of 70 verification
+on:
+  push:
+    branches: [main]
+    paths: ['release-requests/dasha-live-70.json']
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,json,time
+          url='https://script.google.com/macros/s/AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw/exec'
+          for i in range(5):
+              q=urllib.parse.urlencode(dict(action='getTest',callback='verifyTest',v=str(time.time())))
+              body=urllib.request.urlopen(url+'?'+q,timeout=45).read().decode()
+              d=json.loads(body[body.index('(')+1:body.rfind(')')] if body.startswith('verifyTest(') else body)
+              print('Live level:',d.get('level'),'total:',d.get('totalLevels'),'questions:',len(d.get('questions',[])))
+              if d.get('level')==61 and d.get('totalLevels')==70 and len(d.get('questions',[]))==15: break
+              time.sleep(10)
+          else: raise RuntimeError('Expected live 61/70')
+          PY
