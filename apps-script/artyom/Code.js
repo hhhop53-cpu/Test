@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 35;
+const TOTAL_SETS = 40;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -1096,7 +1096,25 @@ function buildWordFormationQuestions_(setNumber, round) {
   return questions;
 }
 
+const SUFFIX_GROUPS_ = [["-ful",[["use","useful","полезный","This dictionary is ___.","useless","usable","usefully"],["help","helpful","готовый помочь","Our guide was very ___ and answered every question.","helpless","helper","helpfully"],["care","careful","осторожный","Be ___ when crossing the road.","careless","carefully","carelessness"],["hope","hopeful","полный надежды","Despite the difficulties, she remained ___ about the future.","hopeless","hopefully","hopelessness"],["success","successful","успешный","The team completed a ___ project.","successfully","success","successes"]]],["-less",[["use","useless","бесполезный","A broken key is ___ if it cannot open the door.","useful","usable","usefully"],["help","helpless","беспомощный","The lost puppy felt ___ without its mother.","helpful","helper","helpfully"],["care","careless","неосторожный","He made a ___ mistake because he did not check his work.","careful","carefully","carelessness"],["hope","hopeless","безнадёжный","With no chance of success, the situation seemed ___.","hopeful","hopefully","hopelessness"],["home","homeless","бездомный","The charity provides shelter for ___ people.","homes","homely","home"]]],["-ly",[["careful","carefully","осторожно","She carried the glass ___.","careful","careless","carelessness"],["active","actively","активно","He participates ___ in class.","active","activity","action"],["successful","successfully","успешно","They completed the mission ___.","successful","success","successes"],["quick","quickly","быстро","He ran ___ to catch the bus.","quick","quickness","quicker"],["quiet","quietly","тихо","Please speak ___ in the library.","quiet","quietness","quieter"]]],["-ness",[["helpless","helplessness","беспомощность","The child felt a sense of ___.","helpless","helpful","helper"],["careless","carelessness","неосторожность","The accident was caused by his ___.","careless","careful","carefully"],["hopeless","hopelessness","безнадёжность","She felt a deep sense of ___.","hopeless","hopeful","hopefully"],["kind","kindness","доброта","Thank you for your ___.","kind","kindly","kinder"],["dark","darkness","темнота","We could not see anything in the ___.","dark","darkly","darker"]]],["-er",[["work","worker","работник","A person employed to do a job is a ___.","workable","working","work"],["play","player","игрок","A person taking part in a game is a ___.","playable","playing","play"],["think","thinker","мыслитель","A person known for deep thinking is a ___.","thinking","thought","think"],["help","helper","помощник","A person who assists you is a ___.","helpful","helpless","help"],["teach","teacher","учитель","A person who teaches pupils is a ___.","teaching","teach","teachable"]]],["-able",[["use","usable","пригодный для использования","The repaired device is now ___.","useless","usefully","use"],["work","workable","осуществимый","We need a ___ plan that can actually succeed.","worker","working","work"],["play","playable","пригодный для игры","The game is now ___ on this computer.","player","playing","play"],["manage","manageable","управляемый","The task is small enough to be ___.","manager","managing","manage"],["read","readable","разборчивый","The handwriting is clear and ___.","reader","reading","read"]]]];
+function buildSuffixQuestions_(setNumber,round) {
+ const out=[]; const offset=setNumber-36;
+ for(let mode=0;mode<5;mode++) for(let slot=0;slot<5;slot++){
+ const g=SUFFIX_GROUPS_[(slot+mode+offset+round)%6]; const a=g[1][(offset+mode+round)%5];
+ const [root,word,ru,context,...wrong]=a; let prompt,correct,others;
+ if(mode===0){prompt='Образуй слово: '+root+' + '+g[0]+' (выбери правильное написание)';correct=word;others=wrong;}
+ if(mode===1){prompt='Вставь слово: '+context;correct=word;others=wrong;}
+ if(mode===2){prompt='RU → EN: «'+ru+'»';correct=word;others=wrong;}
+ if(mode===3){prompt='EN → RU: '+word;correct=ru;others=SUFFIX_GROUPS_.filter(x=>x!==g).slice(0,3).map(x=>x[1][(offset+mode+round)%5][2]);}
+ if(mode===4){prompt='Исправь слово в предложении: '+context.replace('___',wrong[0]);correct=word;others=wrong;}
+ const idx=(slot+mode+offset+round)%4; const opts=others.slice();opts.splice(idx,0,correct);
+ out.push(q_('Suffixes · '+g[0],prompt,opts[0],opts[1],opts[2],opts[3],idx,root+' + '+g[0]+' → '+word+' — '+ru+'.'));
+ } return out;
+}
+for(let n=36;n<=40;n++) TEST_SETS.push({title:'English Suffixes A2–B1 · Набор '+(n-35)+' из 5',questions:[]});
+
 function buildSetQuestions_(setNumber) {
+ if(setNumber>=36) return buildSuffixQuestions_(setNumber,retryRoundForSet_(setNumber)).map(function(q,i){return Object.assign({id:'q'+String(i+1).padStart(2,'0')},q);});
   const set = TEST_SETS[setNumber - 1];
   const source = setNumber >= 16 ? buildNewAdverbQuestions_(setNumber, retryRoundForSet_(setNumber)) : (set && set.questions);
   if (!source || source.length !== 15) {
@@ -1409,7 +1427,26 @@ function unlockNextAdverbsAfterVerifiedSet30_() {
   if (completed30) props.setProperty(PROGRESS_KEY, '30');
 }
 
+function unlockNextAdverbsAfterVerifiedSet35_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(PROGRESS_KEY) !== '34') return;
+  const sheet = getOrCreateSheet_();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const attempts = sheet.getRange(2, 9, lastRow - 1, 1).getValues();
+  const completed35 = attempts.some(function(row) {
+    try {
+      const d = JSON.parse(String(row[0] || '{}'));
+      return d.student === 'Артём' && Number(d.setNumber) === 35 &&
+        d.verified === true && d.passed === true &&
+        Number(d.score) === 25 && Number(d.total) === 25;
+    } catch(ignore) {return false;}
+  });
+  if (completed35) props.setProperty(PROGRESS_KEY, '35');
+}
+
 function currentSetPayload_() {
+ unlockNextAdverbsAfterVerifiedSet35_();
   unlockNextAdverbsAfterVerifiedSet30_();
   unlockNextAdverbsAfterVerifiedSet15_();
   unlockNextAdverbsAfterVerifiedSet20_();
