@@ -1,0 +1,1903 @@
+{
+  "student": "Даша",
+  "schemaVersion": 1,
+  "words": [
+    {
+      "english": "doll",
+      "pronunciation_ru": "дол",
+      "russian": "кукла"
+    },
+    {
+      "english": "ball",
+      "pronunciation_ru": "бол",
+      "russian": "мяч"
+    },
+    {
+      "english": "toy",
+      "pronunciation_ru": "той",
+      "russian": "игрушка"
+    },
+    {
+      "english": "car",
+      "pronunciation_ru": "кар",
+      "russian": "машина"
+    },
+    {
+      "english": "robot",
+      "pronunciation_ru": "роубот",
+      "russian": "робот"
+    },
+    {
+      "english": "mom",
+      "pronunciation_ru": "мам",
+      "russian": "мама"
+    },
+    {
+      "english": "dad",
+      "pronunciation_ru": "дэд",
+      "russian": "папа"
+    },
+    {
+      "english": "sister",
+      "pronunciation_ru": "систэр",
+      "russian": "сестра"
+    },
+    {
+      "english": "brother",
+      "pronunciation_ru": "бразэр",
+      "russian": "брат"
+    },
+    {
+      "english": "baby",
+      "pronunciation_ru": "бэйби",
+      "russian": "малыш"
+    },
+    {
+      "english": "book",
+      "pronunciation_ru": "бук",
+      "russian": "книга"
+    },
+    {
+      "english": "pen",
+      "pronunciation_ru": "пэн",
+      "russian": "ручка"
+    },
+    {
+      "english": "pencil",
+      "pronunciation_ru": "пэнсил",
+      "russian": "карандаш"
+    },
+    {
+      "english": "bag",
+      "pronunciation_ru": "бэг",
+      "russian": "сумка"
+    },
+    {
+      "english": "desk",
+      "pronunciation_ru": "дэск",
+      "russian": "парта"
+    },
+    {
+      "english": "house",
+      "pronunciation_ru": "хаус",
+      "russian": "дом"
+    },
+    {
+      "english": "room",
+      "pronunciation_ru": "рум",
+      "russian": "комната"
+    },
+    {
+      "english": "door",
+      "pronunciation_ru": "дор",
+      "russian": "дверь"
+    },
+    {
+      "english": "window",
+      "pronunciation_ru": "уиндоу",
+      "russian": "окно"
+    },
+    {
+      "english": "bed",
+      "pronunciation_ru": "бэд",
+      "russian": "кровать"
+    },
+    {
+      "english": "cat",
+      "pronunciation_ru": "кэт",
+      "russian": "кот"
+    },
+    {
+      "english": "dog",
+      "pronunciation_ru": "дог",
+      "russian": "собака"
+    },
+    {
+      "english": "bird",
+      "pronunciation_ru": "бёрд",
+      "russian": "птица"
+    },
+    {
+      "english": "fish",
+      "pronunciation_ru": "фиш",
+      "russian": "рыбка"
+    },
+    {
+      "english": "rabbit",
+      "pronunciation_ru": "рэбит",
+      "russian": "кролик"
+    },
+    {
+      "english": "apple",
+      "pronunciation_ru": "эпл",
+      "russian": "яблоко"
+    },
+    {
+      "english": "banana",
+      "pronunciation_ru": "бэнана",
+      "russian": "банан"
+    },
+    {
+      "english": "bread",
+      "pronunciation_ru": "брэд",
+      "russian": "хлеб"
+    },
+    {
+      "english": "milk",
+      "pronunciation_ru": "милк",
+      "russian": "молоко"
+    },
+    {
+      "english": "water",
+      "pronunciation_ru": "уотэр",
+      "russian": "вода"
+    },
+    {
+      "english": "hat",
+      "pronunciation_ru": "хэт",
+      "russian": "шапка"
+    },
+    {
+      "english": "coat",
+      "pronunciation_ru": "коут",
+      "russian": "пальто"
+    },
+    {
+      "english": "shoes",
+      "pronunciation_ru": "шуз",
+      "russian": "ботинки"
+    },
+    {
+      "english": "dress",
+      "pronunciation_ru": "дрэс",
+      "russian": "платье"
+    },
+    {
+      "english": "shirt",
+      "pronunciation_ru": "шёрт",
+      "russian": "рубашка"
+    },
+    {
+      "english": "phone",
+      "pronunciation_ru": "фоун",
+      "russian": "телефон"
+    },
+    {
+      "english": "computer",
+      "pronunciation_ru": "компьютэр",
+      "russian": "компьютер"
+    },
+    {
+      "english": "cup",
+      "pronunciation_ru": "кап",
+      "russian": "чашка"
+    },
+    {
+      "english": "chair",
+      "pronunciation_ru": "чэа",
+      "russian": "стул"
+    },
+    {
+      "english": "table",
+      "pronunciation_ru": "тэйбл",
+      "russian": "стол"
+    },
+    {
+      "english": "kite",
+      "pronunciation_ru": "кайт",
+      "russian": "воздушный змей"
+    },
+    {
+      "english": "bike",
+      "pronunciation_ru": "байк",
+      "russian": "велосипед"
+    },
+    {
+      "english": "game",
+      "pronunciation_ru": "гейм",
+      "russian": "игра"
+    },
+    {
+      "english": "picture",
+      "pronunciation_ru": "пикчэр",
+      "russian": "картинка"
+    },
+    {
+      "english": "song",
+      "pronunciation_ru": "сонг",
+      "russian": "песня"
+    },
+    {
+      "english": "hand",
+      "pronunciation_ru": "хэнд",
+      "russian": "рука"
+    },
+    {
+      "english": "eye",
+      "pronunciation_ru": "ай",
+      "russian": "глаз"
+    },
+    {
+      "english": "nose",
+      "pronunciation_ru": "ноуз",
+      "russian": "нос"
+    },
+    {
+      "english": "mouth",
+      "pronunciation_ru": "маус",
+      "russian": "рот"
+    },
+    {
+      "english": "head",
+      "pronunciation_ru": "хэд",
+      "russian": "голова"
+    },
+    {
+      "english": "school",
+      "pronunciation_ru": "скул",
+      "russian": "школа"
+    },
+    {
+      "english": "teacher",
+      "pronunciation_ru": "тичэр",
+      "russian": "учитель"
+    },
+    {
+      "english": "friend",
+      "pronunciation_ru": "фрэнд",
+      "russian": "друг"
+    },
+    {
+      "english": "lesson",
+      "pronunciation_ru": "лэсэн",
+      "russian": "урок"
+    },
+    {
+      "english": "notebook",
+      "pronunciation_ru": "ноутбук",
+      "russian": "тетрадь"
+    },
+    {
+      "english": "eraser",
+      "pronunciation_ru": "ирэйзэр",
+      "russian": "ластик"
+    },
+    {
+      "english": "ruler",
+      "pronunciation_ru": "рулэр",
+      "russian": "линейка"
+    },
+    {
+      "english": "clock",
+      "pronunciation_ru": "клок",
+      "russian": "часы"
+    },
+    {
+      "english": "lamp",
+      "pronunciation_ru": "лэмп",
+      "russian": "лампа"
+    },
+    {
+      "english": "sofa",
+      "pronunciation_ru": "соуфа",
+      "russian": "диван"
+    },
+    {
+      "english": "floor",
+      "pronunciation_ru": "флор",
+      "russian": "пол"
+    },
+    {
+      "english": "kitchen",
+      "pronunciation_ru": "китчэн",
+      "russian": "кухня"
+    },
+    {
+      "english": "garden",
+      "pronunciation_ru": "гардэн",
+      "russian": "сад"
+    },
+    {
+      "english": "flower",
+      "pronunciation_ru": "флауэр",
+      "russian": "цветок"
+    },
+    {
+      "english": "tree",
+      "pronunciation_ru": "три",
+      "russian": "дерево"
+    },
+    {
+      "english": "horse",
+      "pronunciation_ru": "хорс",
+      "russian": "лошадь"
+    },
+    {
+      "english": "duck",
+      "pronunciation_ru": "дак",
+      "russian": "утка"
+    },
+    {
+      "english": "mouse",
+      "pronunciation_ru": "маус",
+      "russian": "мышь"
+    },
+    {
+      "english": "cheese",
+      "pronunciation_ru": "чиз",
+      "russian": "сыр"
+    },
+    {
+      "english": "egg",
+      "pronunciation_ru": "эг",
+      "russian": "яйцо"
+    },
+    {
+      "english": "juice",
+      "pronunciation_ru": "джус",
+      "russian": "сок"
+    },
+    {
+      "english": "cake",
+      "pronunciation_ru": "кейк",
+      "russian": "торт"
+    },
+    {
+      "english": "skirt",
+      "pronunciation_ru": "скёрт",
+      "russian": "юбка"
+    },
+    {
+      "english": "socks",
+      "pronunciation_ru": "сокс",
+      "russian": "носки"
+    },
+    {
+      "english": "umbrella",
+      "pronunciation_ru": "амбрэла",
+      "russian": "зонт"
+    }
+  ],
+  "levels": [
+    [
+      [
+        "Переведи: кукла",
+        [
+          "doll",
+          "ball",
+          "car"
+        ],
+        0,
+        "doll (дол) — кукла. doll"
+      ],
+      [
+        "Переведи: школа",
+        [
+          "teacher",
+          "school",
+          "lesson"
+        ],
+        1,
+        "school (скул) — школа. school"
+      ],
+      [
+        "Переведи: сестра",
+        [
+          "brother",
+          "book",
+          "sister"
+        ],
+        2,
+        "sister (систэр) — сестра. sister"
+      ],
+      [
+        "Переведи: часы",
+        [
+          "clock",
+          "lamp",
+          "floor"
+        ],
+        0,
+        "clock (клок) — часы. clock"
+      ],
+      [
+        "Переведи: парта",
+        [
+          "house",
+          "desk",
+          "door"
+        ],
+        1,
+        "desk (дэск) — парта. desk"
+      ],
+      [
+        "Переведи: tree",
+        [
+          "лошадь",
+          "мышь",
+          "дерево"
+        ],
+        2,
+        "tree (три) — дерево. дерево"
+      ],
+      [
+        "Переведи: dog",
+        [
+          "собака",
+          "птица",
+          "кролик"
+        ],
+        0,
+        "dog (дог) — собака. собака"
+      ],
+      [
+        "Переведи: cake",
+        [
+          "юбка",
+          "торт",
+          "зонт"
+        ],
+        1,
+        "cake (кейк) — торт. торт"
+      ],
+      [
+        "Переведи: milk",
+        [
+          "вода",
+          "пальто",
+          "молоко"
+        ],
+        2,
+        "milk (милк) — молоко. молоко"
+      ],
+      [
+        "Переведи: lesson",
+        [
+          "урок",
+          "тетрадь",
+          "линейка"
+        ],
+        0,
+        "lesson (лэсэн) — урок. урок"
+      ],
+      [
+        "Выбери правильный перевод: наш телефон",
+        [
+          "their phone",
+          "our phone",
+          "your phone"
+        ],
+        1,
+        "phone (фоун) — телефон. our phone"
+      ],
+      [
+        "Выбери правильный перевод: их пол",
+        [
+          "my floor",
+          "his floor",
+          "their floor"
+        ],
+        2,
+        "floor (флор) — пол. their floor"
+      ],
+      [
+        "Выбери правильный перевод: моя игра",
+        [
+          "my game",
+          "your game",
+          "her game"
+        ],
+        0,
+        "game (гейм) — игра. my game"
+      ],
+      [
+        "Выбери правильный перевод: твоя мышь",
+        [
+          "his mouse",
+          "your mouse",
+          "our mouse"
+        ],
+        1,
+        "mouse (маус) — мышь. your mouse"
+      ],
+      [
+        "Выбери правильный перевод: его голова",
+        [
+          "her head",
+          "their head",
+          "his head"
+        ],
+        2,
+        "head (хэд) — голова. his head"
+      ]
+    ],
+    [
+      [
+        "Переведи: лампа",
+        [
+          "sofa",
+          "lamp",
+          "kitchen"
+        ],
+        1,
+        "lamp (лэмп) — лампа. lamp"
+      ],
+      [
+        "Переведи: брат",
+        [
+          "baby",
+          "pen",
+          "brother"
+        ],
+        2,
+        "brother (бразэр) — брат. brother"
+      ],
+      [
+        "Переведи: лошадь",
+        [
+          "horse",
+          "duck",
+          "cheese"
+        ],
+        0,
+        "horse (хорс) — лошадь. horse"
+      ],
+      [
+        "Переведи: дом",
+        [
+          "room",
+          "house",
+          "window"
+        ],
+        1,
+        "house (хаус) — дом. house"
+      ],
+      [
+        "Переведи: юбка",
+        [
+          "socks",
+          "school",
+          "skirt"
+        ],
+        2,
+        "skirt (скёрт) — юбка. skirt"
+      ],
+      [
+        "Переведи: bird",
+        [
+          "птица",
+          "рыбка",
+          "яблоко"
+        ],
+        0,
+        "bird (бёрд) — птица. птица"
+      ],
+      [
+        "Переведи: notebook",
+        [
+          "ластик",
+          "тетрадь",
+          "часы"
+        ],
+        1,
+        "notebook (ноутбук) — тетрадь. тетрадь"
+      ],
+      [
+        "Переведи: water",
+        [
+          "шапка",
+          "ботинки",
+          "вода"
+        ],
+        2,
+        "water (уотэр) — вода. вода"
+      ],
+      [
+        "Переведи: kitchen",
+        [
+          "кухня",
+          "сад",
+          "дерево"
+        ],
+        0,
+        "kitchen (китчэн) — кухня. кухня"
+      ],
+      [
+        "Переведи: computer",
+        [
+          "чашка",
+          "компьютер",
+          "стол"
+        ],
+        1,
+        "computer (компьютэр) — компьютер. компьютер"
+      ],
+      [
+        "Выбери правильный перевод: их сыр",
+        [
+          "my cheese",
+          "his cheese",
+          "their cheese"
+        ],
+        2,
+        "cheese (чиз) — сыр. their cheese"
+      ],
+      [
+        "Выбери правильный перевод: моя картинка",
+        [
+          "my picture",
+          "your picture",
+          "her picture"
+        ],
+        0,
+        "picture (пикчэр) — картинка. my picture"
+      ],
+      [
+        "Выбери правильный перевод: твоя школа",
+        [
+          "his school",
+          "your school",
+          "our school"
+        ],
+        1,
+        "school (скул) — школа. your school"
+      ],
+      [
+        "Выбери правильный перевод: его кукла",
+        [
+          "her doll",
+          "their doll",
+          "his doll"
+        ],
+        2,
+        "doll (дол) — кукла. his doll"
+      ],
+      [
+        "Выбери правильный перевод: её часы",
+        [
+          "her clock",
+          "our clock",
+          "my clock"
+        ],
+        0,
+        "clock (клок) — часы. her clock"
+      ]
+    ],
+    [
+      [
+        "Переведи: комната",
+        [
+          "door",
+          "bed",
+          "room"
+        ],
+        2,
+        "room (рум) — комната. room"
+      ],
+      [
+        "Переведи: утка",
+        [
+          "duck",
+          "mouse",
+          "egg"
+        ],
+        0,
+        "duck (дак) — утка. duck"
+      ],
+      [
+        "Переведи: рыбка",
+        [
+          "rabbit",
+          "fish",
+          "banana"
+        ],
+        1,
+        "fish (фиш) — рыбка. fish"
+      ],
+      [
+        "Переведи: носки",
+        [
+          "umbrella",
+          "teacher",
+          "socks"
+        ],
+        2,
+        "socks (сокс) — носки. socks"
+      ],
+      [
+        "Переведи: шапка",
+        [
+          "hat",
+          "coat",
+          "dress"
+        ],
+        0,
+        "hat (хэт) — шапка. hat"
+      ],
+      [
+        "Переведи: eraser",
+        [
+          "линейка",
+          "ластик",
+          "лампа"
+        ],
+        1,
+        "eraser (ирэйзэр) — ластик. ластик"
+      ],
+      [
+        "Переведи: cup",
+        [
+          "стул",
+          "воздушный змей",
+          "чашка"
+        ],
+        2,
+        "cup (кап) — чашка. чашка"
+      ],
+      [
+        "Переведи: garden",
+        [
+          "сад",
+          "цветок",
+          "лошадь"
+        ],
+        0,
+        "garden (гардэн) — сад. сад"
+      ],
+      [
+        "Переведи: song",
+        [
+          "рука",
+          "песня",
+          "нос"
+        ],
+        1,
+        "song (сонг) — песня. песня"
+      ],
+      [
+        "Переведи: egg",
+        [
+          "сок",
+          "юбка",
+          "яйцо"
+        ],
+        2,
+        "egg (эг) — яйцо. яйцо"
+      ],
+      [
+        "Выбери правильный перевод: мой мяч",
+        [
+          "my ball",
+          "your ball",
+          "her ball"
+        ],
+        0,
+        "ball (бол) — мяч. my ball"
+      ],
+      [
+        "Выбери правильный перевод: твой учитель",
+        [
+          "his teacher",
+          "your teacher",
+          "our teacher"
+        ],
+        1,
+        "teacher (тичэр) — учитель. your teacher"
+      ],
+      [
+        "Выбери правильный перевод: его брат",
+        [
+          "her brother",
+          "their brother",
+          "his brother"
+        ],
+        2,
+        "brother (бразэр) — брат. his brother"
+      ],
+      [
+        "Выбери правильный перевод: её лампа",
+        [
+          "her lamp",
+          "our lamp",
+          "my lamp"
+        ],
+        0,
+        "lamp (лэмп) — лампа. her lamp"
+      ],
+      [
+        "Выбери правильный перевод: наш дом",
+        [
+          "their house",
+          "our house",
+          "your house"
+        ],
+        1,
+        "house (хаус) — дом. our house"
+      ]
+    ],
+    [
+      [
+        "Переведи: зонт",
+        [
+          "umbrella",
+          "school",
+          "friend"
+        ],
+        0,
+        "umbrella (амбрэла) — зонт. umbrella"
+      ],
+      [
+        "Переведи: кролик",
+        [
+          "apple",
+          "rabbit",
+          "bread"
+        ],
+        1,
+        "rabbit (рэбит) — кролик. rabbit"
+      ],
+      [
+        "Переведи: линейка",
+        [
+          "clock",
+          "sofa",
+          "ruler"
+        ],
+        2,
+        "ruler (рулэр) — линейка. ruler"
+      ],
+      [
+        "Переведи: пальто",
+        [
+          "coat",
+          "shoes",
+          "shirt"
+        ],
+        0,
+        "coat (коут) — пальто. coat"
+      ],
+      [
+        "Переведи: цветок",
+        [
+          "tree",
+          "flower",
+          "duck"
+        ],
+        1,
+        "flower (флауэр) — цветок. flower"
+      ],
+      [
+        "Переведи: chair",
+        [
+          "стол",
+          "велосипед",
+          "стул"
+        ],
+        2,
+        "chair (чэа) — стул. стул"
+      ],
+      [
+        "Переведи: juice",
+        [
+          "сок",
+          "торт",
+          "носки"
+        ],
+        0,
+        "juice (джус) — сок. сок"
+      ],
+      [
+        "Переведи: hand",
+        [
+          "глаз",
+          "рука",
+          "рот"
+        ],
+        1,
+        "hand (хэнд) — рука. рука"
+      ],
+      [
+        "Переведи: friend",
+        [
+          "урок",
+          "ластик",
+          "друг"
+        ],
+        2,
+        "friend (фрэнд) — друг. друг"
+      ],
+      [
+        "Переведи: toy",
+        [
+          "игрушка",
+          "машина",
+          "мама"
+        ],
+        0,
+        "toy (той) — игрушка. игрушка"
+      ],
+      [
+        "Выбери правильный перевод: твой диван",
+        [
+          "his sofa",
+          "your sofa",
+          "our sofa"
+        ],
+        1,
+        "sofa (соуфа) — диван. your sofa"
+      ],
+      [
+        "Выбери правильный перевод: его малыш",
+        [
+          "her baby",
+          "their baby",
+          "his baby"
+        ],
+        2,
+        "baby (бэйби) — малыш. his baby"
+      ],
+      [
+        "Выбери правильный перевод: её утка",
+        [
+          "her duck",
+          "our duck",
+          "my duck"
+        ],
+        0,
+        "duck (дак) — утка. her duck"
+      ],
+      [
+        "Выбери правильный перевод: наша комната",
+        [
+          "their room",
+          "our room",
+          "your room"
+        ],
+        1,
+        "room (рум) — комната. our room"
+      ],
+      [
+        "Выбери правильный перевод: их носки",
+        [
+          "my socks",
+          "his socks",
+          "their socks"
+        ],
+        2,
+        "socks (сокс) — носки. their socks"
+      ]
+    ],
+    [
+      [
+        "Переведи: ботинки",
+        [
+          "dress",
+          "shoes",
+          "phone"
+        ],
+        1,
+        "shoes (шуз) — ботинки. shoes"
+      ],
+      [
+        "Переведи: часы",
+        [
+          "lamp",
+          "floor",
+          "clock"
+        ],
+        2,
+        "clock (клок) — часы. clock"
+      ],
+      [
+        "Переведи: стол",
+        [
+          "table",
+          "kite",
+          "game"
+        ],
+        0,
+        "table (тэйбл) — стол. table"
+      ],
+      [
+        "Переведи: дерево",
+        [
+          "horse",
+          "tree",
+          "mouse"
+        ],
+        1,
+        "tree (три) — дерево. tree"
+      ],
+      [
+        "Переведи: глаз",
+        [
+          "nose",
+          "head",
+          "eye"
+        ],
+        2,
+        "eye (ай) — глаз. eye"
+      ],
+      [
+        "Переведи: cake",
+        [
+          "торт",
+          "юбка",
+          "зонт"
+        ],
+        0,
+        "cake (кейк) — торт. торт"
+      ],
+      [
+        "Переведи: car",
+        [
+          "робот",
+          "машина",
+          "папа"
+        ],
+        1,
+        "car (кар) — машина. машина"
+      ],
+      [
+        "Переведи: lesson",
+        [
+          "тетрадь",
+          "линейка",
+          "урок"
+        ],
+        2,
+        "lesson (лэсэн) — урок. урок"
+      ],
+      [
+        "Переведи: book",
+        [
+          "книга",
+          "ручка",
+          "сумка"
+        ],
+        0,
+        "book (бук) — книга. книга"
+      ],
+      [
+        "Переведи: floor",
+        [
+          "кухня",
+          "пол",
+          "цветок"
+        ],
+        1,
+        "floor (флор) — пол. пол"
+      ],
+      [
+        "Выбери правильный перевод: его дверь",
+        [
+          "her door",
+          "their door",
+          "his door"
+        ],
+        2,
+        "door (дор) — дверь. his door"
+      ],
+      [
+        "Выбери правильный перевод: её мышь",
+        [
+          "her mouse",
+          "our mouse",
+          "my mouse"
+        ],
+        0,
+        "mouse (маус) — мышь. her mouse"
+      ],
+      [
+        "Выбери правильный перевод: наш кролик",
+        [
+          "their rabbit",
+          "our rabbit",
+          "your rabbit"
+        ],
+        1,
+        "rabbit (рэбит) — кролик. our rabbit"
+      ],
+      [
+        "Выбери правильный перевод: их зонт",
+        [
+          "my umbrella",
+          "his umbrella",
+          "their umbrella"
+        ],
+        2,
+        "umbrella (амбрэла) — зонт. their umbrella"
+      ],
+      [
+        "Выбери правильный перевод: моё пальто",
+        [
+          "my coat",
+          "your coat",
+          "her coat"
+        ],
+        0,
+        "coat (коут) — пальто. my coat"
+      ]
+    ],
+    [
+      [
+        "Переведи: лошадь",
+        [
+          "duck",
+          "cheese",
+          "horse"
+        ],
+        2,
+        "horse (хорс) — лошадь. horse"
+      ],
+      [
+        "Переведи: воздушный змей",
+        [
+          "kite",
+          "bike",
+          "picture"
+        ],
+        0,
+        "kite (кайт) — воздушный змей. kite"
+      ],
+      [
+        "Переведи: юбка",
+        [
+          "socks",
+          "skirt",
+          "school"
+        ],
+        1,
+        "skirt (скёрт) — юбка. skirt"
+      ],
+      [
+        "Переведи: нос",
+        [
+          "mouth",
+          "doll",
+          "nose"
+        ],
+        2,
+        "nose (ноуз) — нос. nose"
+      ],
+      [
+        "Переведи: тетрадь",
+        [
+          "notebook",
+          "eraser",
+          "clock"
+        ],
+        0,
+        "notebook (ноутбук) — тетрадь. notebook"
+      ],
+      [
+        "Переведи: robot",
+        [
+          "мама",
+          "робот",
+          "сестра"
+        ],
+        1,
+        "robot (роубот) — робот. робот"
+      ],
+      [
+        "Переведи: kitchen",
+        [
+          "сад",
+          "дерево",
+          "кухня"
+        ],
+        2,
+        "kitchen (китчэн) — кухня. кухня"
+      ],
+      [
+        "Переведи: pen",
+        [
+          "ручка",
+          "карандаш",
+          "парта"
+        ],
+        0,
+        "pen (пэн) — ручка. ручка"
+      ],
+      [
+        "Переведи: cheese",
+        [
+          "яйцо",
+          "сыр",
+          "торт"
+        ],
+        1,
+        "cheese (чиз) — сыр. сыр"
+      ],
+      [
+        "Переведи: window",
+        [
+          "кровать",
+          "собака",
+          "окно"
+        ],
+        2,
+        "window (уиндоу) — окно. окно"
+      ],
+      [
+        "Выбери правильный перевод: её школа",
+        [
+          "her school",
+          "our school",
+          "my school"
+        ],
+        0,
+        "school (скул) — школа. her school"
+      ],
+      [
+        "Выбери правильный перевод: наше яблоко",
+        [
+          "their apple",
+          "our apple",
+          "your apple"
+        ],
+        1,
+        "apple (эпл) — яблоко. our apple"
+      ],
+      [
+        "Выбери правильный перевод: их часы",
+        [
+          "my clock",
+          "his clock",
+          "their clock"
+        ],
+        2,
+        "clock (клок) — часы. their clock"
+      ],
+      [
+        "Выбери правильный перевод: мои ботинки",
+        [
+          "my shoes",
+          "your shoes",
+          "her shoes"
+        ],
+        0,
+        "shoes (шуз) — ботинки. my shoes"
+      ],
+      [
+        "Выбери правильный перевод: твоё дерево",
+        [
+          "his tree",
+          "your tree",
+          "our tree"
+        ],
+        1,
+        "tree (три) — дерево. your tree"
+      ]
+    ],
+    [
+      [
+        "Переведи: рот",
+        [
+          "mouth",
+          "head",
+          "ball"
+        ],
+        0,
+        "mouth (маус) — рот. mouth"
+      ],
+      [
+        "Переведи: носки",
+        [
+          "umbrella",
+          "socks",
+          "teacher"
+        ],
+        1,
+        "socks (сокс) — носки. socks"
+      ],
+      [
+        "Переведи: мама",
+        [
+          "dad",
+          "brother",
+          "mom"
+        ],
+        2,
+        "mom (мам) — мама. mom"
+      ],
+      [
+        "Переведи: ластик",
+        [
+          "eraser",
+          "ruler",
+          "lamp"
+        ],
+        0,
+        "eraser (ирэйзэр) — ластик. eraser"
+      ],
+      [
+        "Переведи: карандаш",
+        [
+          "bag",
+          "pencil",
+          "house"
+        ],
+        1,
+        "pencil (пэнсил) — карандаш. pencil"
+      ],
+      [
+        "Переведи: garden",
+        [
+          "цветок",
+          "лошадь",
+          "сад"
+        ],
+        2,
+        "garden (гардэн) — сад. сад"
+      ],
+      [
+        "Переведи: bed",
+        [
+          "кровать",
+          "кот",
+          "птица"
+        ],
+        0,
+        "bed (бэд) — кровать. кровать"
+      ],
+      [
+        "Переведи: egg",
+        [
+          "сок",
+          "яйцо",
+          "юбка"
+        ],
+        1,
+        "egg (эг) — яйцо. яйцо"
+      ],
+      [
+        "Переведи: banana",
+        [
+          "хлеб",
+          "вода",
+          "банан"
+        ],
+        2,
+        "banana (бэнана) — банан. банан"
+      ],
+      [
+        "Переведи: teacher",
+        [
+          "учитель",
+          "друг",
+          "тетрадь"
+        ],
+        0,
+        "teacher (тичэр) — учитель. учитель"
+      ],
+      [
+        "Выбери правильный перевод: наше платье",
+        [
+          "their dress",
+          "our dress",
+          "your dress"
+        ],
+        1,
+        "dress (дрэс) — платье. our dress"
+      ],
+      [
+        "Выбери правильный перевод: их лампа",
+        [
+          "my lamp",
+          "his lamp",
+          "their lamp"
+        ],
+        2,
+        "lamp (лэмп) — лампа. their lamp"
+      ],
+      [
+        "Выбери правильный перевод: мой воздушный змей",
+        [
+          "my kite",
+          "your kite",
+          "her kite"
+        ],
+        0,
+        "kite (кайт) — воздушный змей. my kite"
+      ],
+      [
+        "Выбери правильный перевод: твоя лошадь",
+        [
+          "his horse",
+          "your horse",
+          "our horse"
+        ],
+        1,
+        "horse (хорс) — лошадь. your horse"
+      ],
+      [
+        "Выбери правильный перевод: его нос",
+        [
+          "her nose",
+          "their nose",
+          "his nose"
+        ],
+        2,
+        "nose (ноуз) — нос. his nose"
+      ]
+    ],
+    [
+      [
+        "Переведи: линейка",
+        [
+          "clock",
+          "ruler",
+          "sofa"
+        ],
+        1,
+        "ruler (рулэр) — линейка. ruler"
+      ],
+      [
+        "Переведи: папа",
+        [
+          "sister",
+          "baby",
+          "dad"
+        ],
+        2,
+        "dad (дэд) — папа. dad"
+      ],
+      [
+        "Переведи: цветок",
+        [
+          "flower",
+          "tree",
+          "duck"
+        ],
+        0,
+        "flower (флауэр) — цветок. flower"
+      ],
+      [
+        "Переведи: сумка",
+        [
+          "desk",
+          "bag",
+          "room"
+        ],
+        1,
+        "bag (бэг) — сумка. bag"
+      ],
+      [
+        "Переведи: сок",
+        [
+          "cake",
+          "socks",
+          "juice"
+        ],
+        2,
+        "juice (джус) — сок. juice"
+      ],
+      [
+        "Переведи: cat",
+        [
+          "кот",
+          "собака",
+          "рыбка"
+        ],
+        0,
+        "cat (кэт) — кот. кот"
+      ],
+      [
+        "Переведи: friend",
+        [
+          "урок",
+          "друг",
+          "ластик"
+        ],
+        1,
+        "friend (фрэнд) — друг. друг"
+      ],
+      [
+        "Переведи: bread",
+        [
+          "молоко",
+          "шапка",
+          "хлеб"
+        ],
+        2,
+        "bread (брэд) — хлеб. хлеб"
+      ],
+      [
+        "Переведи: sofa",
+        [
+          "диван",
+          "пол",
+          "сад"
+        ],
+        0,
+        "sofa (соуфа) — диван. диван"
+      ],
+      [
+        "Переведи: shirt",
+        [
+          "телефон",
+          "рубашка",
+          "чашка"
+        ],
+        1,
+        "shirt (шёрт) — рубашка. рубашка"
+      ],
+      [
+        "Выбери правильный перевод: их утка",
+        [
+          "my duck",
+          "his duck",
+          "their duck"
+        ],
+        2,
+        "duck (дак) — утка. their duck"
+      ],
+      [
+        "Выбери правильный перевод: мой велосипед",
+        [
+          "my bike",
+          "your bike",
+          "her bike"
+        ],
+        0,
+        "bike (байк) — велосипед. my bike"
+      ],
+      [
+        "Выбери правильный перевод: твои носки",
+        [
+          "his socks",
+          "your socks",
+          "our socks"
+        ],
+        1,
+        "socks (сокс) — носки. your socks"
+      ],
+      [
+        "Выбери правильный перевод: его рот",
+        [
+          "her mouth",
+          "their mouth",
+          "his mouth"
+        ],
+        2,
+        "mouth (маус) — рот. his mouth"
+      ],
+      [
+        "Выбери правильный перевод: её ластик",
+        [
+          "her eraser",
+          "our eraser",
+          "my eraser"
+        ],
+        0,
+        "eraser (ирэйзэр) — ластик. her eraser"
+      ]
+    ],
+    [
+      [
+        "Переведи: парта",
+        [
+          "house",
+          "door",
+          "desk"
+        ],
+        2,
+        "desk (дэск) — парта. desk"
+      ],
+      [
+        "Переведи: дерево",
+        [
+          "tree",
+          "horse",
+          "mouse"
+        ],
+        0,
+        "tree (три) — дерево. tree"
+      ],
+      [
+        "Переведи: собака",
+        [
+          "bird",
+          "dog",
+          "rabbit"
+        ],
+        1,
+        "dog (дог) — собака. dog"
+      ],
+      [
+        "Переведи: торт",
+        [
+          "skirt",
+          "umbrella",
+          "cake"
+        ],
+        2,
+        "cake (кейк) — торт. cake"
+      ],
+      [
+        "Переведи: молоко",
+        [
+          "milk",
+          "water",
+          "coat"
+        ],
+        0,
+        "milk (милк) — молоко. milk"
+      ],
+      [
+        "Переведи: lesson",
+        [
+          "тетрадь",
+          "урок",
+          "линейка"
+        ],
+        1,
+        "lesson (лэсэн) — урок. урок"
+      ],
+      [
+        "Переведи: phone",
+        [
+          "компьютер",
+          "стул",
+          "телефон"
+        ],
+        2,
+        "phone (фоун) — телефон. телефон"
+      ],
+      [
+        "Переведи: floor",
+        [
+          "пол",
+          "кухня",
+          "цветок"
+        ],
+        0,
+        "floor (флор) — пол. пол"
+      ],
+      [
+        "Переведи: game",
+        [
+          "картинка",
+          "игра",
+          "рука"
+        ],
+        1,
+        "game (гейм) — игра. игра"
+      ],
+      [
+        "Переведи: mouse",
+        [
+          "сыр",
+          "сок",
+          "мышь"
+        ],
+        2,
+        "mouse (маус) — мышь. мышь"
+      ],
+      [
+        "Выбери правильный перевод: моя голова",
+        [
+          "my head",
+          "your head",
+          "her head"
+        ],
+        0,
+        "head (хэд) — голова. my head"
+      ],
+      [
+        "Выбери правильный перевод: твой зонт",
+        [
+          "his umbrella",
+          "your umbrella",
+          "our umbrella"
+        ],
+        1,
+        "umbrella (амбрэла) — зонт. your umbrella"
+      ],
+      [
+        "Выбери правильный перевод: его папа",
+        [
+          "her dad",
+          "their dad",
+          "his dad"
+        ],
+        2,
+        "dad (дэд) — папа. his dad"
+      ],
+      [
+        "Выбери правильный перевод: её линейка",
+        [
+          "her ruler",
+          "our ruler",
+          "my ruler"
+        ],
+        0,
+        "ruler (рулэр) — линейка. her ruler"
+      ],
+      [
+        "Выбери правильный перевод: наша сумка",
+        [
+          "their bag",
+          "our bag",
+          "your bag"
+        ],
+        1,
+        "bag (бэг) — сумка. our bag"
+      ]
+    ],
+    [
+      [
+        "Переведи: юбка",
+        [
+          "skirt",
+          "socks",
+          "school"
+        ],
+        0,
+        "skirt (скёрт) — юбка. skirt"
+      ],
+      [
+        "Переведи: птица",
+        [
+          "fish",
+          "bird",
+          "apple"
+        ],
+        1,
+        "bird (бёрд) — птица. bird"
+      ],
+      [
+        "Переведи: тетрадь",
+        [
+          "eraser",
+          "clock",
+          "notebook"
+        ],
+        2,
+        "notebook (ноутбук) — тетрадь. notebook"
+      ],
+      [
+        "Переведи: вода",
+        [
+          "water",
+          "hat",
+          "shoes"
+        ],
+        0,
+        "water (уотэр) — вода. water"
+      ],
+      [
+        "Переведи: кухня",
+        [
+          "garden",
+          "kitchen",
+          "tree"
+        ],
+        1,
+        "kitchen (китчэн) — кухня. kitchen"
+      ],
+      [
+        "Переведи: computer",
+        [
+          "чашка",
+          "стол",
+          "компьютер"
+        ],
+        2,
+        "computer (компьютэр) — компьютер. компьютер"
+      ],
+      [
+        "Переведи: cheese",
+        [
+          "сыр",
+          "яйцо",
+          "торт"
+        ],
+        0,
+        "cheese (чиз) — сыр. сыр"
+      ],
+      [
+        "Переведи: picture",
+        [
+          "песня",
+          "картинка",
+          "глаз"
+        ],
+        1,
+        "picture (пикчэр) — картинка. картинка"
+      ],
+      [
+        "Переведи: school",
+        [
+          "учитель",
+          "урок",
+          "школа"
+        ],
+        2,
+        "school (скул) — школа. школа"
+      ],
+      [
+        "Переведи: doll",
+        [
+          "кукла",
+          "мяч",
+          "машина"
+        ],
+        0,
+        "doll (дол) — кукла. кукла"
+      ],
+      [
+        "Выбери правильный перевод: твои часы",
+        [
+          "his clock",
+          "your clock",
+          "our clock"
+        ],
+        1,
+        "clock (клок) — часы. your clock"
+      ],
+      [
+        "Выбери правильный перевод: его сестра",
+        [
+          "her sister",
+          "their sister",
+          "his sister"
+        ],
+        2,
+        "sister (систэр) — сестра. his sister"
+      ],
+      [
+        "Выбери правильный перевод: её дерево",
+        [
+          "her tree",
+          "our tree",
+          "my tree"
+        ],
+        0,
+        "tree (три) — дерево. her tree"
+      ],
+      [
+        "Выбери правильный перевод: наша парта",
+        [
+          "their desk",
+          "our desk",
+          "your desk"
+        ],
+        1,
+        "desk (дэск) — парта. our desk"
+      ],
+      [
+        "Выбери правильный перевод: их торт",
+        [
+          "my cake",
+          "his cake",
+          "their cake"
+        ],
+        2,
+        "cake (кейк) — торт. their cake"
+      ]
+    ]
+  ]
+}
