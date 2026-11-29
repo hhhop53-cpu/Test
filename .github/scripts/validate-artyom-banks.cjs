@@ -191,3 +191,5 @@ for (let setNumber=16;setNumber<=35;setNumber++){
   }
 }
 console.log('PASS: all ten prefixes/suffixes covered per two sets; sixteen distinct retry variants each.');
+
+for(let n=36;n<=40;n++)for(let r=0;r<16;r++){const qs=vm.runInContext('buildSuffixQuestions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>!q.type.startsWith('Suffixes · ')||new Set(q.options).size!==4))throw Error('Invalid suffix bank '+n+' round '+r);}
