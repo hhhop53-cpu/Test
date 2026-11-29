@@ -195,3 +195,5 @@ console.log('PASS: all ten prefixes/suffixes covered per two sets; sixteen disti
 for(let n=36;n<=40;n++)for(let r=0;r<16;r++){const qs=vm.runInContext('buildSuffixQuestions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>!q.type.startsWith('Suffixes · ')||new Set(q.options).size!==4))throw Error('Invalid suffix bank '+n+' round '+r);}
 
 for(let n=41;n<=45;n++)for(let r=0;r<24;r++){const qs=vm.runInContext('buildMixedAffixQuestions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.filter(q=>q.type.startsWith('Prefixes · ')).length!==15||qs.some(q=>new Set(q.options).size!==4))throw Error('Invalid mixed affix bank '+n+' round '+r);}
+
+for(let n=46;n<=55;n++)for(let r=0;r<21;r++){const qs=vm.runInContext('buildPV21Questions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>!q.type.startsWith('Phrasal verbs · ')||new Set(q.options).size!==4||q.options.some(x=>typeof x!=='string')))throw Error('Invalid phrasal bank '+n+' round '+r);}
