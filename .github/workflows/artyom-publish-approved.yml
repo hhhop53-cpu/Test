@@ -149,9 +149,11 @@ jobs:
               raise RuntimeError('Invalid/duplicate questions in live server.')
           if any('correctIndex' in q or 'explanation' in q for q in qs):
               raise RuntimeError('Answer key exposed in live API.')
-          if data.get('totalSets') != 40:
-              raise RuntimeError('Expected 40 sets.')
-          if data.get('setNumber',0)>=36 and any(not q.get('type','').startswith('Suffixes · ') for q in qs):
+          if data.get('totalSets') != 45:
+              raise RuntimeError('Expected 45 sets.')
+          if data.get('setNumber',0)>=41 and sum(q.get('type','').startswith('Prefixes · ') for q in qs)!=15:
+              raise RuntimeError('Expected 15 prefix questions.')
+          if 36<=data.get('setNumber',0)<41 and any(not q.get('type','').startswith('Suffixes · ') for q in qs):
               raise RuntimeError('Expected suffix-only questions.')
           if data.get('setNumber',0)<36 and len([q for q in qs if q.get('type','').startswith('Word formation · ')])!=5:
               raise RuntimeError('Expected five new word formation questions.')
