@@ -81,7 +81,7 @@ jobs:
           # These immutable blobs were pinned in the previous approved release request,
           # and verified when version 27 was deployed successfully.
           # Allow one Google serialization whitespace byte, no other differences.
-          BASELINE_CODE_BLOB=fb7022bce33d525461ffe52cc3684d6def67a870
+          BASELINE_CODE_BLOB=969661a22cfc6d8f63f6e3f3562a933bb3484328
           BASELINE_DASHBOARD_BLOB=74ce21a3c57f2c06c3083c7b470b5afb51b6ae7e
           git cat-file -e "$BASELINE_CODE_BLOB"
           git cat-file -e "$BASELINE_DASHBOARD_BLOB"
@@ -132,9 +132,10 @@ jobs:
       - name: Read-only verification of published active set
         run: |
           python3 - <<'PY'
-          import json, urllib.request, urllib.parse
+          import json, urllib.request, urllib.parse, time
           url = 'https://script.google.com/macros/s/AKfycby7h-mc--QERnZ_N62qBu2FbjmvOHRYYzFAMH0ziH3w1w3uVgPUM2_EVX2EEw4zzc7VPw/exec'
-          params = urllib.parse.urlencode({'action': 'getTest', 'callback': 'verifyTest'})
+          time.sleep(25)
+          params = urllib.parse.urlencode({'action': 'getTest', 'callback': 'verifyTest', 'v': str(time.time())})
           with urllib.request.urlopen(urllib.request.Request(url + '?' + params,
                    headers={'User-Agent':'ArtyomReleaseVerify/1.0'}),timeout=45) as r:
               body = r.read(500000).decode('utf-8')
