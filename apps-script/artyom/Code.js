@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 45;
+const TOTAL_SETS = 55;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -1128,7 +1128,31 @@ function buildMixedAffixQuestions_(n,r){
 }
 for(let n=41;n<=45;n++)TEST_SETS.push({title:'Prefixes & Suffixes A2–B1 · Набор '+(n-40)+' из 5',questions:[]});
 
+const PV21_BANK_=[["get on","садиться в транспорт","We need to ___ the bus.","got on"],["get off","выходить из транспорта","We should ___ the train at the next station.","got off"],["pick up","забирать","Dad will ___ the children after school.","picked up"],["put on","надевать","It is cold. Please ___ your coat.","put on"],["take off","снимать одежду","Please ___ your wet shoes.","took off"],["give up","сдаваться","Keep trying and never ___.","gave up"],["go on","продолжать","Please ___ with your story.","went on"],["come over","заходить в гости","Can you ___ to my house tonight?","came over"],["run out of","остаться без чего-либо","We may ___ water on this trip.","ran out of"],["get along with","ладить с","I ___ my new classmates very well.","got along with"],["come up with","придумывать","Can you ___ a new idea?","came up with"],["set up","организовывать","We need to ___ a meeting for the team.","set up"],["figure out","разбираться, находить решение","Can you ___ how this puzzle works?","figured out"],["put away","убирать на место","Please ___ your books after studying.","put away"],["move on","переходить к следующему","Let's ___ to the next question.","moved on"],["go ahead","приступать, действовать","You have my permission. Please ___ and start.","went ahead"],["go over","просматривать, разбирать","Let's ___ our answers before submitting them.","went over"],["turn around","разворачиваться","Please ___ and look behind you.","turned around"],["fill in","заполнять","Please ___ this form with your name.","filled in"],["break down","ломаться","An old car can ___ on a long journey.","broke down"],["clean up","прибирать, убирать","Let's ___ the kitchen after dinner.","cleaned up"]];
+function buildPV21Questions_(n,r){
+ const out=[], offset=(n-46)*5+r*3;
+ function add(type,prompt,answer,wrong,j,ex){const opts=wrong.slice(0,3);const k=(j+n+r)%4;opts.splice(k,0,answer);out.push(q_('Phrasal verbs · '+type,prompt,...opts,k,ex));}
+ for(let j=0;j<20;j++){
+ const i=(offset+j)%21,a=PV21_BANK_[i], [v,ru,ctx,past]=a;
+ const others=[1,7,13].map(k=>PV21_BANK_[(i+k)%21]);
+ const ex=v+' — '+ru+'; Past Simple: '+past+'.';
+ if(j<4)add('EN → RU','Переведи: '+v,ru,others.map(x=>x[1]),j,ex);
+ else if(j<8)add('RU → EN','Переведи: '+ru,v,others.map(x=>x[0]),j,ex);
+ else if(j<13)add('Context',ctx,v,others.map(x=>x[0]),j,ex);
+ else if(j<16)add('Error','Исправь фразовый глагол: '+ctx.replace('___',others[0][0])+' (смысл: '+ru+')',v,others.map(x=>x[0]),j,ex);
+ else {const wrong=[v+'ed',past+'s','will '+v].filter(x=>x!==past);add('Past Simple','Выбери Past Simple для '+v+' (вчера)',past,wrong,j,ex);}
+ }
+ const ids=Array.from({length:5},(_,k)=>(offset+16+k)%21);
+ const names=['Alex','Sam','Ben','Tom','Max','Jack','Leo','Nick','Dan','Tim'];
+ const name=names[(n-46+r)%10];
+ const story=name+' had an English lesson. The teacher gave him five sentences to practise: '+ids.map(i=>PV21_BANK_[i][2].replace('___',PV21_BANK_[i][0])).join(' ')+' He wrote down their meanings.';
+ ids.forEach((i,k)=>{const a=PV21_BANK_[i];add('Reading',story+' Вопрос '+(k+1)+': что означает '+a[0]+' в тексте?',a[1],[1,7,13].map(x=>PV21_BANK_[(i+x)%21][1]),20+k,a[0]+' — '+a[1]);});
+ return out;
+}
+for(let n=46;n<=55;n++)TEST_SETS.push({title:'Phrasal Verbs A2–B1 · Набор '+(n-45)+' из 10',questions:[]});
+
 function buildSetQuestions_(setNumber) {
+ if(setNumber>=46)return buildPV21Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=41)return buildMixedAffixQuestions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=36) return buildSuffixQuestions_(setNumber,retryRoundForSet_(setNumber)).map(function(q,i){return Object.assign({id:'q'+String(i+1).padStart(2,'0')},q);});
   const set = TEST_SETS[setNumber - 1];
@@ -1479,7 +1503,26 @@ function unlockNextAdverbsAfterVerifiedSet40_() {
   if (completed40) props.setProperty(PROGRESS_KEY, '40');
 }
 
+function unlockNextAdverbsAfterVerifiedSet45_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(PROGRESS_KEY) !== '44') return;
+  const sheet = getOrCreateSheet_();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const attempts = sheet.getRange(2, 9, lastRow - 1, 1).getValues();
+  const completed45 = attempts.some(function(row) {
+    try {
+      const d = JSON.parse(String(row[0] || '{}'));
+      return d.student === 'Артём' && Number(d.setNumber) === 45 &&
+        d.verified === true && d.passed === true &&
+        Number(d.score) === 25 && Number(d.total) === 25;
+    } catch(ignore) {return false;}
+  });
+  if (completed45) props.setProperty(PROGRESS_KEY, '45');
+}
+
 function currentSetPayload_() {
+ unlockNextAdverbsAfterVerifiedSet45_();
  unlockNextAdverbsAfterVerifiedSet40_();
  unlockNextAdverbsAfterVerifiedSet35_();
   unlockNextAdverbsAfterVerifiedSet30_();
