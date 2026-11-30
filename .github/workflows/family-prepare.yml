@@ -1,0 +1,25 @@
+name: Family cabinet - prepare Apps Script
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install -g @google/clasp
+      - name: Push isolated family project
+        env:
+          CLASP_CREDENTIALS_JSON: ${{ secrets.CLASP_CREDENTIALS_JSON }}
+        run: |
+          set -euo pipefail
+          test -n "$CLASP_CREDENTIALS_JSON"
+          printf '%s' "$CLASP_CREDENTIALS_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+          trap 'rm -f "$HOME/.clasprc.json"' EXIT
+          cd apps-script/family
+          printf '{"scriptId":"1qD2W2we64f1joluiTu7u2Kk9yhUASPpTa8wUYPPzIKFsLKtUOWLqtdrD"}' > .clasp.json
+          printf '{"timeZone":"Europe/Moscow","exceptionLogging":"STACKDRIVER","runtimeVersion":"V8"}' > appsscript.json
+          node --check < Code.gs
+          clasp push --force
