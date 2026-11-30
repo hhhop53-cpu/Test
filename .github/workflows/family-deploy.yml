@@ -1,0 +1,28 @@
+name: Family cabinet - deploy web app
+on:
+  push:
+    paths:
+      - '.github/workflows/family-deploy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install -g @google/clasp
+      - name: Deploy family web app
+        env:
+          CLASP_CREDENTIALS_JSON: ${{ secrets.CLASP_CREDENTIALS_JSON }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$CLASP_CREDENTIALS_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+          trap 'rm -f "$HOME/.clasprc.json"' EXIT
+          cd apps-script/family
+          printf '{"scriptId":"1qD2W2we64f1joluiTu7u2Kk9yhUASPpTa8wUYPPzIKFsLKtUOWLqtdrD"}' > .clasp.json
+          printf '{"timeZone":"Europe/Moscow","exceptionLogging":"STACKDRIVER","runtimeVersion":"V8","webapp":{"access":"MYSELF","executeAs":"USER_DEPLOYING"}}' > appsscript.json
+          clasp push --force
+          clasp deploy --description "Family Cabinet private web app"
+          clasp deployments
