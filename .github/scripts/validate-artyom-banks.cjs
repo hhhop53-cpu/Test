@@ -14,15 +14,15 @@ const bank = source.slice(begin, finish);
 const testCode = bank + '\n({sets: TEST_SETS, makeFresh: buildNewAdverbQuestions_});';
 const testData = vm.runInNewContext(testCode, {}, { timeout: 5000 });
 const sets = testData.sets;
-if (!Array.isArray(sets) || sets.length !== 35) {
-  throw new Error('Expected exactly 35 sets.');
+if (!Array.isArray(sets) || sets.length !== 65) {
+  throw new Error('Expected exactly 65 sets.');
 }
 
 for (let index = 0; index < sets.length; index++) {
   const setNumber = index + 1;
   const set = sets[index];
   if (!set || typeof set.title !== 'string' ||
-      !Array.isArray(set.questions) || set.questions.length !== 15) {
+      !Array.isArray(set.questions) || set.questions.length !== (setNumber<=35?15:0)) {
     throw new Error('Set ' + setNumber + ': expected 15 questions.');
   }
   const prompts = new Set();
@@ -197,3 +197,5 @@ for(let n=36;n<=40;n++)for(let r=0;r<16;r++){const qs=vm.runInContext('buildSuff
 for(let n=41;n<=45;n++)for(let r=0;r<24;r++){const qs=vm.runInContext('buildMixedAffixQuestions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.filter(q=>q.type.startsWith('Prefixes · ')).length!==15||qs.some(q=>new Set(q.options).size!==4))throw Error('Invalid mixed affix bank '+n+' round '+r);}
 
 for(let n=46;n<=55;n++)for(let r=0;r<21;r++){const qs=vm.runInContext('buildPV21Questions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>!q.type.startsWith('Phrasal verbs · ')||new Set(q.options).size!==4||q.options.some(x=>typeof x!=='string')))throw Error('Invalid phrasal bank '+n+' round '+r);}
+
+for(let n=56;n<=65;n++)for(let r=0;r<17;r++){const qs=vm.runInContext('buildPV17Questions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>!q.type.startsWith('Phrasal verbs · ')||new Set(q.options).size!==4||q.options.length!==4))throw Error('Invalid new phrasal bank '+n+' round '+r);}
