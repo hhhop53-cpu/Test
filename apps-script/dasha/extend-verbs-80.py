@@ -34,9 +34,7 @@ def one(old,new):
     assert s.count(old)==1, 'Unexpected source: '+old
     s=s.replace(old,new,1)
 one('expectedTotal=level>=31?15:10','expectedTotal=level>=71?20:level>=31?15:10')
-one('^q(?:1[0-5]|[1-9])
-, '^q(?:20|1[0-9]|[1-9])
-)
+one('^q(?:1[0-5]|[1-9])$', '^q(?:20|1[0-9]|[1-9])$')
 one('const pointsPenalty=passed?0:DASHA_PENALTY;', 'const pointsPenalty=passed?0:(level>=71?40:DASHA_PENALTY);')
 one('Number(detail.pointsPenalty)===DASHA_PENALTY','(Number(detail.pointsPenalty)===30 || Number(detail.pointsPenalty)===40)')
 one('penalties+=DASHA_PENALTY;', 'penalties+=Number(detail.pointsPenalty);')
