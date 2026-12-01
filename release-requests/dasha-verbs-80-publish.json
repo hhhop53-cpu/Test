@@ -1,3 +1,4 @@
 {
-  "action": "publish_dasha_verbs_80"
+  "action": "publish_dasha_verbs_80",
+  "retry": 1
 }
