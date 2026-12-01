@@ -14,8 +14,8 @@ const bank = source.slice(begin, finish);
 const testCode = bank + '\n({sets: TEST_SETS, makeFresh: buildNewAdverbQuestions_});';
 const testData = vm.runInNewContext(testCode, {}, { timeout: 5000 });
 const sets = testData.sets;
-if (!Array.isArray(sets) || sets.length !== 65) {
-  throw new Error('Expected exactly 65 sets.');
+if (!Array.isArray(sets) || sets.length !== 35) {
+  throw new Error('Expected exactly 35 base sets.');
 }
 
 for (let index = 0; index < sets.length; index++) {
@@ -98,6 +98,7 @@ const phrasalContext = {
 };
 vm.createContext(phrasalContext);
 vm.runInContext(source,phrasalContext,{timeout:5000});
+if(vm.runInContext('TEST_SETS.length===65 && TOTAL_SETS===65',phrasalContext)!==true)throw Error('Expected 65 complete sets');
 const phraseCoverage = new Set();
 const expectedWords = [
   'wake up','get up','turn on','look for','put on',
