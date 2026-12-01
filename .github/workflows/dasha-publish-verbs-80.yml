@@ -1,0 +1,95 @@
+name: Dasha consolidation 71-80
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'release-requests/dasha-verbs-80-publish.json'
+permissions:
+  contents: read
+concurrency:
+  group: dasha-google-apps-script-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clasp
+        run: npm install --global @google/clasp
+      - name: Verify previous live bank, patch, test, publish existing Dasha deployment
+        env:
+          CLASP_CREDENTIALS_JSON: ${{ secrets.CLASP_CREDENTIALS_JSON }}
+          SCRIPT_ID: 18qsGmeecVOv6LzvPfLBjZfYGAJdiKgUksYJGyjdFVsrLWBu2cNN16Fpq
+          DEPLOYMENT_ID: AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw
+        run: |
+          set -euo pipefail
+          test -n "$CLASP_CREDENTIALS_JSON"
+          printf '%s' "$CLASP_CREDENTIALS_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+          trap 'rm -f "$HOME/.clasprc.json"' EXIT
+          stage="$RUNNER_TEMP/dasha-review-stage"
+          mkdir -p "$stage"
+          printf '{"scriptId":"%s"}\n' "$SCRIPT_ID" > "$stage/.clasp.json"
+          (
+            cd "$stage"
+            clasp pull
+            clasp list-deployments > "$RUNNER_TEMP/dasha-deployments-before.txt"
+          )
+          grep -Fq "$DEPLOYMENT_ID" "$RUNNER_TEMP/dasha-deployments-before.txt"
+          test -s "$stage/Код.js"
+          test -s "$stage/appsscript.json"
+          python3 -m json.tool "$stage/appsscript.json" >/dev/null
+          python3 apps-script/dasha/extend-verbs-80.py "$stage/Код.js" \
+            apps-script/dasha/beginner-bank.json \
+            apps-script/dasha/next-bank.json \
+            apps-script/dasha/review-bank.json \
+            apps-script/dasha/vocabulary-31-40.json \
+            apps-script/dasha/vocabulary-41-50.json \
+            apps-script/dasha/vocabulary-51-60.json \
+            apps-script/dasha/vocabulary-61-70.json \
+            apps-script/dasha/verbs-71-80.json
+          node --check "$stage/Код.js"
+
+          DASHA_CODE_PATH="$stage/Код.js" node - <<'JS'
+          const fs=require('node:fs'),vm=require('node:vm');
+          const values=new Map([['DASHA_CURRENT_LEVEL','70']]);
+          const props={getProperty:k=>values.get(k)||null,setProperty:(k,v)=>values.set(k,String(v))};
+          const ctx={PropertiesService:{getScriptProperties:()=>props},sheet:{getLastRow:()=>2,getRange:()=>({getValues:()=>[[70,'',15,15]]})}};
+          vm.createContext(ctx);
+          vm.runInContext(fs.readFileSync(process.env.DASHA_CODE_PATH,'utf8'),ctx);
+          vm.runInContext('dashaSheet_=function(){return sheet;}',ctx);
+          if(!vm.runInContext('DASHA_LEVELS===80 && DASHA_BANK.length===80 && DASHA_BANK[70].length===20 && dashaLevel_()===71',ctx))throw Error('Migration check failed');
+          JS
+          python3 - "$stage" <<'PY'
+          from pathlib import Path
+          import sys
+          found={p.name for p in Path(sys.argv[1]).iterdir() if p.is_file()}
+          assert found=={'.clasp.json','Код.js','appsscript.json'},found
+          print('PASS: only original Google project files staged.')
+          PY
+          if ! clasp create-deployment --help >/dev/null 2>&1; then
+            echo "::error::Supported safe deployment command missing. Aborting."
+            exit 1
+          fi
+          (
+            cd "$stage"
+            clasp push --force
+            clasp create-deployment --deploymentId "$DEPLOYMENT_ID" --description "Dasha 71-80 bilingual words with Russian pronunciation"
+            clasp list-deployments > "$RUNNER_TEMP/dasha-deployments-after.txt"
+          )
+          grep -Fq "$DEPLOYMENT_ID" "$RUNNER_TEMP/dasha-deployments-after.txt"
+          echo "Published Dasha vocabulary 71-80 on original URL without modifying historic results."
+
+      - name: Verify live 71 of 80
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, time
+          url='https://script.google.com/macros/s/AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw/exec?action=getTest&callback=verifyTest&v='
+          for i in range(5):
+              time.sleep(20)
+              body=urllib.request.urlopen(url+str(time.time()),timeout=45).read().decode()
+              d=json.loads(body[body.index('(')+1:body.rfind(')')])
+              if d.get('level')==71 and d.get('totalLevels')==80 and len(d.get('questions',[]))==20:
+                  print('Live 71/80, 20 questions');break
+          else: raise RuntimeError('Live verification failed')
+          PY
