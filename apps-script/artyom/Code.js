@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 65;
+const TOTAL_SETS = 75;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -1174,7 +1174,52 @@ function buildPV17Questions_(n,r){
 }
 for(let n=56;n<=65;n++)TEST_SETS.push({title:'Phrasal Verbs A2–B1 · Новый блок · Набор '+(n-55)+' из 10',questions:[]});
 
+
+const MIX_USED_ACTIONS_=[['play football','playing football'],['read comics','reading comics'],['walk to school','walking to school'],['get up early','getting up early'],['study English','studying English'],['ride a bike','riding a bike'],['swim every day','swimming every day'],['do homework alone','doing homework alone'],['speak English','speaking English'],['travel by bus','travelling by bus'],['train after school','training after school'],['write stories','writing stories'],['watch cartoons','watching cartoons'],['cook dinner','cooking dinner'],['work in a team','working in a team'],['sleep in a new room','sleeping in a new room'],['use a new computer','using a new computer'],['listen to podcasts','listening to podcasts'],['wear glasses','wearing glasses'],['eat vegetables','eating vegetables']];
+const MIX_TENSES_=[
+['Present Simple','Every day, Alex ___ his homework.','does','is doing','did','has done'],
+['Present Continuous','Look! Alex ___ his homework right now.','is doing','does','did','has done'],
+['Present Perfect','Alex ___ his homework already, so he can play now.','has done','had done','will do','is doing'],
+['Present Perfect Continuous','Alex ___ his homework for an hour and is still working.','has been doing','had been doing','will be doing','does'],
+['Past Simple','Yesterday Alex ___ his homework at six.','did','does','has done','will do'],
+['Past Continuous','At six yesterday Alex ___ his homework when I called.','was doing','is doing','will be doing','has done'],
+['Past Perfect','Before the game started yesterday, Alex ___ his homework.','had done','has done','will have done','does'],
+['Past Perfect Continuous','Alex was tired because he ___ his homework for two hours before dinner.','had been doing','has been doing','will have been doing','is doing'],
+['Future Simple','I promise Alex ___ his homework tomorrow.','will do','did','has done','had done'],
+['Future Continuous','At six tomorrow Alex ___ his homework; please do not call then.','will be doing','was doing','has been doing','did'],
+['Future Perfect','By six tomorrow Alex ___ his homework.','will have done','had done','has done','did'],
+['Future Perfect Continuous','By six tomorrow Alex ___ his homework for two hours without a break.','will have been doing','had been doing','has been doing','was doing']];
+const MIX_VOICE_=[
+['Present Simple','The teacher checks the tests.','The tests are checked by the teacher.','The tests were checked by the teacher.','The tests are being checked by the teacher.','The tests have been checked by the teacher.'],
+['Past Simple','The teacher checked the tests.','The tests were checked by the teacher.','The tests are checked by the teacher.','The tests had been checked by the teacher.','The tests were being checked by the teacher.'],
+['Future Simple','The teacher will check the tests.','The tests will be checked by the teacher.','The tests will have been checked by the teacher.','The tests are checked by the teacher.','The tests were checked by the teacher.'],
+['Present Continuous','The teacher is checking the tests.','The tests are being checked by the teacher.','The tests are checked by the teacher.','The tests were being checked by the teacher.','The tests have been checked by the teacher.'],
+['Past Continuous','The teacher was checking the tests.','The tests were being checked by the teacher.','The tests were checked by the teacher.','The tests are being checked by the teacher.','The tests had been checked by the teacher.'],
+['Present Perfect','The teacher has checked the tests.','The tests have been checked by the teacher.','The tests had been checked by the teacher.','The tests are checked by the teacher.','The tests will have been checked by the teacher.'],
+['Past Perfect','The teacher had checked the tests.','The tests had been checked by the teacher.','The tests have been checked by the teacher.','The tests were checked by the teacher.','The tests will have been checked by the teacher.'],
+['Future Perfect','The teacher will have checked the tests.','The tests will have been checked by the teacher.','The tests will be checked by the teacher.','The tests have been checked by the teacher.','The tests had been checked by the teacher.']];
+function buildMixed75Questions_(n,r){
+ const out=[], k=(n-66)*5+r*7, names=['Alex','Ben','Tom','Sam','Max','Jack','Leo','Nick','Dan','Tim','Anna','Kate','Emma'];
+ const name=names[(n-66+r)%names.length];
+ function add(t,p,a,w,e){let opts=w.slice();let i=(out.length+n+r)%4;opts.splice(i,0,a);out.push(q_(t,p,...opts,i,e));}
+ for(let j=0;j<10;j++){
+ const [v,g]=MIX_USED_ACTIONS_[(k+j)%20], mode=(j+n+r)%5;
+ if(mode===0)add('Used to · Past habit',name+' ___ '+v+', but not anymore.','used to',['is used to','gets used to','use to'],'used to + V1 — привычка в прошлом.');
+ if(mode===1)add('Used to · Be used to',name+' is accustomed to '+g+'. Choose the equivalent: '+name+' ___ '+g+'.','is used to',['used to','use to','is used'],'be used to + V-ing — уже привык.');
+ if(mode===2)add('Used to · Get used to',name+' is gradually becoming accustomed to '+g+'. '+name+' ___ '+g+'.','is getting used to',['used to','is used','gets use to'],'get used to + V-ing — привыкать.');
+ if(mode===3)add('Used to · Question','Did '+name+' ___ '+v+' when younger?','use to',['used to','is used to','getting used to'],'После did: use to + V1.');
+ if(mode===4)add('Used to · Negative',name+' did not ___ '+v+' in the past.','use to',['used to','be used','getting used to'],'После did not: use to + V1.');
+ }
+ const pv=Array.from(new Map(PHRASAL_CHALLENGE_BANK_.map(x=>[x[0],[x[0],x[2]]]).concat(PV21_BANK_.concat(PV17_BANK_).map(x=>[x[0],[x[0],x[1]]]))).values());
+ for(let j=0;j<5;j++){const i=(k+j)%pv.length,[v,ru]=pv[i];const other=pv.filter(x=>x[0]!==v&&x[1]!==ru);const w=[];for(let z=0;w.length<3;z++){const x=other[(i+7+z*9)%other.length];if(!w.some(y=>y[1]===x[1]))w.push(x);}if((j+r)%2)add('Phrasal verbs · RU → EN','Выбери фразовый глагол: '+ru,v,w.map(x=>x[0]),v+' — '+ru);else add('Phrasal verbs · EN → RU','Переведи: '+v,ru,w.map(x=>x[1]),v+' — '+ru);}
+ for(let j=0;j<5;j++){const [t,active,passive,...wrong]=MIX_VOICE_[(k+j)%8];const subject=['teacher','coach','manager','student','tutor','doctor','parent','worker','driver','artist','editor','trainer','assistant'][(n+r+j)%13];const f=x=>x.replaceAll('teacher',subject);if((j+r)%2===0)add('Voice · Passive','Преобразуй в Passive Voice, сохрани время: '+f(active),f(passive),wrong.map(f),t+' — '+f(passive));else {const a=f(active);const alternatives=MIX_VOICE_.filter(x=>x[0]!==t).slice(0,3).map(x=>f(x[1]));add('Voice · Active','Преобразуй в Active Voice, сохрани время: '+f(passive),a,alternatives,t+' — '+a);}}
+ for(let j=0;j<5;j++){const [t,p,a,...w]=MIX_TENSES_[(k+j)%12];add('Tenses · '+t,'Вставь форму ('+t+'): '+p.replaceAll('Alex',name),a,w,t+' — '+a);}
+ return out;
+}
+for(let n=66;n<=75;n++)TEST_SETS.push({title:'Mixed English A2–B1 · Used to, Phrasal Verbs, Voice & Tenses · '+(n-65)+'/10',questions:[]});
+
 function buildSetQuestions_(setNumber) {
+ if(setNumber>=66)return buildMixed75Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=56)return buildPV17Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=46)return buildPV21Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=41)return buildMixedAffixQuestions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
@@ -1563,7 +1608,26 @@ function unlockNextAdverbsAfterVerifiedSet55_() {
   if (completed55) props.setProperty(PROGRESS_KEY, '55');
 }
 
+function unlockNextAdverbsAfterVerifiedSet65_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(PROGRESS_KEY) !== '64') return;
+  const sheet = getOrCreateSheet_();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const attempts = sheet.getRange(2, 9, lastRow - 1, 1).getValues();
+  const completed65 = attempts.some(function(row) {
+    try {
+      const d = JSON.parse(String(row[0] || '{}'));
+      return d.student === 'Артём' && Number(d.setNumber) === 65 &&
+        d.verified === true && d.passed === true &&
+        Number(d.score) === 25 && Number(d.total) === 25;
+    } catch(ignore) {return false;}
+  });
+  if (completed65) props.setProperty(PROGRESS_KEY, '65');
+}
+
 function currentSetPayload_() {
+ unlockNextAdverbsAfterVerifiedSet65_();
  unlockNextAdverbsAfterVerifiedSet55_();
  unlockNextAdverbsAfterVerifiedSet45_();
  unlockNextAdverbsAfterVerifiedSet40_();
