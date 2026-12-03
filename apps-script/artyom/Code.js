@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 75;
+const TOTAL_SETS = 85;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -1218,7 +1218,25 @@ function buildMixed75Questions_(n,r){
 }
 for(let n=66;n<=75;n++)TEST_SETS.push({title:'Mixed English A2–B1 · Used to, Phrasal Verbs, Voice & Tenses · '+(n-65)+'/10',questions:[]});
 
+function buildMixed85Questions_(n,r){
+ const qs=buildMixed75Questions_(n,r+31);
+ const actions=[['collect stickers','collecting stickers'],['feed the cat','feeding the cat'],['visit grandparents','visiting grandparents'],['carry a heavy bag','carrying a heavy bag'],['practice tennis','practicing tennis'],['solve puzzles','solving puzzles'],['share a bedroom','sharing a bedroom'],['wear a school uniform','wearing a school uniform'],['take the train','taking the train'],['make breakfast','making breakfast'],['draw maps','drawing maps'],['build game levels','building game levels'],['study at night','studying at night'],['wash the dishes','washing the dishes'],['meet new people','meeting new people'],['run in the park','running in the park'],['drink tea','drinking tea'],['read aloud','reading aloud'],['work quietly','working quietly'],['use a dictionary','using a dictionary']];
+ const names=['Oliver','Mia','Harry','Sophie','Daniel','Lucy','James','Ella','Noah','Grace','Liam'];
+ const name=names[(n+r)%names.length];
+ for(let j=0;j<10;j++){
+ const [v,g]=actions[((n-76)*5+r*7+j)%actions.length];let p,a,w,e;const mode=(j+n+r)%5;
+ if(mode===0){p=name+' no longer does this. In the past, '+name+' ___ '+v+'.';a='used to';w=['is used to','gets used to','use to'];e='used to + V1 — прежняя привычка.';}
+ if(mode===1){p=name+' is already comfortable with this. '+name+' is used to ___.';a=g;w=[v,'to '+v,'used to '+v];e='be used to + V-ing — уже привык.';}
+ if(mode===2){p=name+' is gradually becoming comfortable with this. '+name+' is getting used to ___.';a=g;w=[v,'to '+v,'used to '+v];e='get used to + V-ing — привыкать.';}
+ if(mode===3){p='Did '+name+' ___ '+v+' as a child?';a='use to';w=['used to','is used to','getting used to'];e='Did + subject + use to + V1.';}
+ if(mode===4){p=name+' did not ___ '+v+' before.';a='use to';w=['used to','be used','getting used to'];e='did not use to + V1.';}
+ const i=(n+r+j)%4;w.splice(i,0,a);qs[j]=q_('Used to · Practice',p,...w,i,e);
+ }
+ return qs;
+}
+for(let n=76;n<=85;n++)TEST_SETS.push({title:'Mixed English A2–B1 · Revision · '+(n-75)+'/10',questions:[]});
 function buildSetQuestions_(setNumber) {
+ if(setNumber>=76)return buildMixed85Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=66)return buildMixed75Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=56)return buildPV17Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=46)return buildPV21Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
@@ -1626,7 +1644,26 @@ function unlockNextAdverbsAfterVerifiedSet65_() {
   if (completed65) props.setProperty(PROGRESS_KEY, '65');
 }
 
+function unlockNextAdverbsAfterVerifiedSet75_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(PROGRESS_KEY) !== '74') return;
+  const sheet = getOrCreateSheet_();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const attempts = sheet.getRange(2, 9, lastRow - 1, 1).getValues();
+  const completed75 = attempts.some(function(row) {
+    try {
+      const d = JSON.parse(String(row[0] || '{}'));
+      return d.student === 'Артём' && Number(d.setNumber) === 75 &&
+        d.verified === true && d.passed === true &&
+        Number(d.score) === 25 && Number(d.total) === 25;
+    } catch(ignore) {return false;}
+  });
+  if (completed75) props.setProperty(PROGRESS_KEY, '75');
+}
+
 function currentSetPayload_() {
+ unlockNextAdverbsAfterVerifiedSet75_();
  unlockNextAdverbsAfterVerifiedSet65_();
  unlockNextAdverbsAfterVerifiedSet55_();
  unlockNextAdverbsAfterVerifiedSet45_();
