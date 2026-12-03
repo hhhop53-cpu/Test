@@ -1226,8 +1226,8 @@ function buildMixed85Questions_(n,r){
  for(let j=0;j<10;j++){
  const [v,g]=actions[((n-76)*5+r*7+j)%actions.length];let p,a,w,e;const mode=(j+n+r)%5;
  if(mode===0){p=name+' no longer does this. In the past, '+name+' ___ '+v+'.';a='used to';w=['is used to','gets used to','use to'];e='used to + V1 — прежняя привычка.';}
- if(mode===1){p=name+' is already comfortable with this. '+name+' is used to ___.';a=g;w=[v,'to '+v,'used to '+v];e='be used to + V-ing — уже привык.';}
- if(mode===2){p=name+' is gradually becoming comfortable with this. '+name+' is getting used to ___.';a=g;w=[v,'to '+v,'used to '+v];e='get used to + V-ing — привыкать.';}
+ if(mode===1){p=name+' is already comfortable with this. '+name+' is used to ___. ('+v+')';a=g;w=[v,'to '+v,'used to '+v];e='be used to + V-ing — уже привык.';}
+ if(mode===2){p=name+' is gradually becoming comfortable with this. '+name+' is getting used to ___. ('+v+')';a=g;w=[v,'to '+v,'used to '+v];e='get used to + V-ing — привыкать.';}
  if(mode===3){p='Did '+name+' ___ '+v+' as a child?';a='use to';w=['used to','is used to','getting used to'];e='Did + subject + use to + V1.';}
  if(mode===4){p=name+' did not ___ '+v+' before.';a='use to';w=['used to','be used','getting used to'];e='did not use to + V1.';}
  const i=(n+r+j)%4;w.splice(i,0,a);qs[j]=q_('Used to · Practice',p,...w,i,e);
