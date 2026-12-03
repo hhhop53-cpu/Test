@@ -1,5 +1,6 @@
 {
   "action": "publish_artyom",
-  "code_blob_sha": "9c77ce61110f0285085cc8dcebc80bde6d6fa66d",
-  "dashboard_blob_sha": "74ce21a3c57f2c06c3083c7b470b5afb51b6ae7e"
+  "code_blob_sha": "51ef0d93236ad9b405e1f697611de68f2e9b47f5",
+  "dashboard_blob_sha": "74ce21a3c57f2c06c3083c7b470b5afb51b6ae7e",
+  "retry": 1
 }
