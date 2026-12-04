@@ -98,7 +98,7 @@ const phrasalContext = {
 };
 vm.createContext(phrasalContext);
 vm.runInContext(source,phrasalContext,{timeout:5000});
-if(vm.runInContext('TEST_SETS.length===85 && TOTAL_SETS===85',phrasalContext)!==true)throw Error('Expected 85 complete sets');
+if(vm.runInContext('TEST_SETS.length===95 && TOTAL_SETS===95',phrasalContext)!==true)throw Error('Expected 95 complete sets');
 const phraseCoverage = new Set();
 const expectedWords = [
   'wake up','get up','turn on','look for','put on',
@@ -204,3 +204,5 @@ for(let n=56;n<=65;n++)for(let r=0;r<17;r++){const qs=vm.runInContext('buildPV17
 for(let n=66;n<=75;n++)for(let r=0;r<30;r++){const qs=vm.runInContext('buildMixed75Questions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>q.options.length!==4||new Set(q.options).size!==4)||qs.filter(q=>q.type.startsWith('Used to')).length!==10||qs.filter(q=>q.type.startsWith('Phrasal verbs')).length!==5||qs.filter(q=>q.type.startsWith('Voice')).length!==5||qs.filter(q=>q.type.startsWith('Tenses')).length!==5)throw Error('Invalid mixed bank '+n+' round '+r);}
 
 for(let n=76;n<=85;n++)for(let r=0;r<30;r++){const qs=vm.runInContext('buildMixed85Questions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>q.options.length!==4||new Set(q.options).size!==4)||qs.filter(q=>q.type.startsWith('Used to')).length!==10)throw Error('Invalid revision bank '+n+' round '+r);}
+
+for(let n=86;n<=95;n++)for(let r=0;r<30;r++){const qs=vm.runInContext('buildMixed95Questions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>q.options.length!==4||new Set(q.options).size!==4)||qs.filter(q=>q.type.startsWith('Used to')).length!==10)throw Error('Invalid revision bank '+n+' round '+r);}
