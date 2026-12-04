@@ -33,7 +33,7 @@ function assert(c,message){if(!c)throw new Error(message);}
 
 const s=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'15',ARTYOM_BARELY_EXTRA_SET_NUMBER:'14'});
 const before=s.run('currentSetPayload_()');
-assert(before.setNumber===16 && before.totalSets===85 && before.questions.length===25,
+assert(before.setNumber===16 && before.totalSets===95 && before.questions.length===25,
        'Initial new adverb set should be 16/25 with 15 questions.');
 const original=s.run('buildSetQuestions_(16)');
 const bad=original.map(q=>({questionId:q.id,selectedIndex:(q.correctIndex+1)%4}));
@@ -79,7 +79,7 @@ previousCompletion[8]=JSON.stringify({
 });
 prior20.rows.push(previousCompletion);
 const unlocked=prior20.run('currentSetPayload_()');
-assert(unlocked.setNumber===21 && unlocked.totalSets===85 &&
+assert(unlocked.setNumber===21 && unlocked.totalSets===95 &&
        unlocked.questions.length===25,'Verified former final set20 should unlock 21/25.');
 assert(prior20.values.get('ARTYOM_CURRENT_TEST_INDEX')==='20',
        'Verified 20/20 migration must persist level 21.');
@@ -95,7 +95,7 @@ assert(notYetFinished.run('currentSetPayload_()').setNumber===20,
 
 const newBlock=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'20'});
 const fresh=newBlock.run('currentSetPayload_()');
-assert(fresh.setNumber===21&&fresh.totalSets===85&&fresh.questions.length===25,
+assert(fresh.setNumber===21&&fresh.totalSets===95&&fresh.questions.length===25,
        'The new block must begin at 21/30 with 25 questions.');
 const wrongAnswers=newBlock.run('buildSetQuestions_(21)')
   .map(q=>({questionId:q.id,selectedIndex:(q.correctIndex+1)%4}));
@@ -134,7 +134,7 @@ assert(newBlock.values.get('ARTYOM_CURRENT_TEST_INDEX')==='21'&&
 // A 20/20 on former final set 25 now advances to the newly added set 26.
 const finale=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'24'});
 const finalTest=finale.run('currentSetPayload_()');
-assert(finalTest.setNumber===25&&finalTest.totalSets===85,'Previously final set 25 must still be playable.');
+assert(finalTest.setNumber===25&&finalTest.totalSets===95,'Previously final set 25 must still be playable.');
 finale.context.__testRequest={
  attemptId:'attempt2501',testId:finalTest.testId,setNumber:25,
  answers:finale.run('buildSetQuestions_(25)').map(q=>({
@@ -182,7 +182,7 @@ const prior25=Array(13).fill('');
 prior25[8]=JSON.stringify({student:'Артём',setNumber:25,verified:true,passed:true,score:20,total:20});
 migrated25.rows.push(prior25);
 const restored=migrated25.run('currentSetPayload_()');
-assert(restored.setNumber===26&&restored.totalSets===85&&restored.questions.length===25,
+assert(restored.setNumber===26&&restored.totalSets===95&&restored.questions.length===25,
   'Historical verified 25/25 must automatically open set26 of 30.');
 assert(migrated25.values.get('ARTYOM_CURRENT_TEST_INDEX')==='25',
   'Auto-migration after verified set25 must persist progress.');
@@ -195,7 +195,7 @@ assert(incomplete25.run('currentSetPayload_()').setNumber===25,
 
 const newReview=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'25'});
 const newTest=newReview.run('currentSetPayload_()');
-assert(newTest.setNumber===26&&newTest.totalSets===85&&newTest.questions.length===25,
+assert(newTest.setNumber===26&&newTest.totalSets===95&&newTest.questions.length===25,
   'New review block starts at 26/30 and 25 questions.');
 newReview.context.__testRequest={
  attemptId:'attempt2601',testId:newTest.testId,setNumber:26,
@@ -226,7 +226,7 @@ assert(newReview.run('currentSetPayload_()').setNumber===27,
 
 const last=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'29'});
 const final30=last.run('currentSetPayload_()');
-assert(final30.setNumber===30&&final30.totalSets===85&&final30.questions.length===25,
+assert(final30.setNumber===30&&final30.totalSets===95&&final30.questions.length===25,
   'Final set30 contains 25 questions.');
 last.context.__testRequest={
  attemptId:'attempt3001',testId:final30.testId,setNumber:30,
@@ -257,3 +257,5 @@ const last55=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'54'});const row55=Array(13)
 const last65=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'64'});const row65=Array(13).fill('');row65[8]=JSON.stringify({student:'Артём',setNumber:65,verified:true,passed:true,score:25,total:25});last65.rows.push(row65);assert(last65.run('currentSetPayload_()').setNumber===66,'Verified 65 must unlock 66');
 
 const last75=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'74'});const row75=Array(13).fill('');row75[8]=JSON.stringify({student:'Артём',setNumber:75,verified:true,passed:true,score:25,total:25});last75.rows.push(row75);assert(last75.run('currentSetPayload_()').setNumber===76,'Verified 75 must unlock 76');
+
+const last85=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'84'});const row85=Array(13).fill('');row85[8]=JSON.stringify({student:'Артём',setNumber:85,verified:true,passed:true,score:25,total:25});last85.rows.push(row85);assert(last85.run('currentSetPayload_()').setNumber===86,'Verified 85 must unlock 86');
