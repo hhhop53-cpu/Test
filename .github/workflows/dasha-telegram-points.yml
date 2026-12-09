@@ -40,25 +40,23 @@ jobs:
           const vm = require('node:vm');
           const path = 'Код.js';
           const source = fs.readFileSync(path, 'utf8');
-          const start = source.indexOf('function dashaSubmit_(');
-          assert(start >= 0);
-          const tail = source.slice(start);
-          const call = tail.match(/dashaTelegram_\([^\r\n]*\);(?=\s*}\s*catch)/);
-          assert(call && call.index < tail.indexOf('return result;'), 'Unrecognized Telegram call in Dasha submit');
-          const replacement = [
-            'dashaTelegram_([',
-            "    '🌸 Даша завершила тест!',",
-            "    '📖 Уровень: '+level+' из '+DASHA_LEVELS,",
-            "    '📝 Результат: '+result.score+'/'+result.total,",
-            "    '⏱ Время: '+duration+' сек',",
-            "    result.passed ? '🎁 Начислено: +'+result.pointsAwarded+' баллов' :",
-            "      '⚠️ Штраф: −'+result.pointsPenalty+' баллов',",
-            "    '⭐ Баланс Даши: '+result.pointsBalance,",
-            "    result.passed ? '🏆 Уровень пройден!' : '🔁 Повтори тест до '+result.total+'/'+result.total",
-            "  ].join('\\n'));"
-          ].join('\n');
-          const offset = start + call.index;
-          const patched = source.slice(0, offset) + replacement + source.slice(offset + call[0].length);
+          function replaceOnce(code, oldText, newText) {
+            assert.equal(code.split(oldText).length, 2, 'Unexpected Dasha balance or Telegram code');
+            return code.replace(oldText, () => newText);
+          }
+
+          let patched = source;
+          if (!source.includes('signedBalance:earned+adjustments-spent')) {
+            patched = replaceOnce(patched,
+              'balance:Math.max(0,earned+adjustments-spent),awarded',
+              'balance:Math.max(0,earned+adjustments-spent),signedBalance:earned+adjustments-spent,awarded');
+            patched = replaceOnce(patched,
+              "try{dashaTelegram_([",
+              "try{\n  const telegramBalance=status.signedBalance+awarded-pointsPenalty;\n  dashaTelegram_([");
+            patched = replaceOnce(patched,
+              "'⭐ Баланс Даши: '+result.pointsBalance,",
+              "'⭐ Баланс Даши: '+String(telegramBalance).replace(/^-/, '−'),");
+          }
 
           const rows = [];
           const messages = [];
@@ -82,11 +80,12 @@ jobs:
             'dashaEpoch_ = () => "test-epoch";',
             'dashaLevel_ = () => mockLevel;',
             'dashaVerbRound_ = () => 0;',
-            'dashaStatus_ = () => ({ balance: 100, awarded: mockAwarded });',
+            'readDashaRewardJournal_ = () => [{ type: "adjustment", amount: openingBalance, date: "", reason: "Test fixture" }];',
             'dashaTelegram_ = text => messages.push(text);'
           ].join('\n'), context);
-          function verify(level, pass, alreadyAwarded, scoreLine, pointsLine, balance) {
-            Object.assign(context, { mockLevel: level, mockAwarded: alreadyAwarded ? { [level]: true } : {} });
+          function verify(level, pass, scoreLine, pointsLine, balance) {
+            const countBefore = messages.length;
+            context.mockLevel = level;
             const bank = vm.runInContext('DASHA_BANK[mockLevel - 1]', context);
             const payload = {
               level,
@@ -101,26 +100,32 @@ jobs:
             context.payload = payload;
             const result = vm.runInContext('dashaSubmit_(payload)', context);
             assert.equal(result.ok, true);
-            assert.equal(result.pointsBalance, balance);
+            assert.equal(vm.runInContext('dashaStatus_(sheet).signedBalance', context), balance);
+            assert.equal(messages.length, countBefore + 1);
             const message = messages.at(-1);
             assert(message.includes(scoreLine));
             assert(message.includes(pointsLine));
-            assert(message.includes('Баланс Даши: ' + balance));
+            const formattedBalance = String(balance).replace(/^-/, '−');
+            assert(message.split('\n').includes('⭐ Баланс Даши: ' + formattedBalance));
             const count = messages.length;
             assert.equal(vm.runInContext('dashaSubmit_(payload).duplicate', context), true);
             assert.equal(messages.length, count);
           }
 
-          verify(82, true, false, '20/20', 'Начислено: +60 баллов', 160);
-          verify(82, false, false, '19/20', 'Штраф: −40 баллов', 60);
-          verify(70, false, false, '14/15', 'Штраф: −30 баллов', 70);
-          verify(82, true, true, '20/20', 'Начислено: +0 баллов', 100);
+          context.openingBalance = 40;
+          verify(82, false, '19/20', 'Штраф: −40 баллов', 0);
+          verify(82, false, '19/20', 'Штраф: −40 баллов', -40);
+          verify(82, false, '19/20', 'Штраф: −40 баллов', -80);
+          verify(82, true, '20/20', 'Начислено: +60 баллов', -20);
+          verify(82, true, '20/20', 'Начислено: +0 баллов', -20);
+          verify(83, true, '20/20', 'Начислено: +60 баллов', 40);
+          verify(70, false, '14/15', 'Штраф: −30 баллов', 10);
           fs.writeFileSync(path, patched);
-          console.log('Verified Telegram text for rewards, penalties and duplicate attempts with mocks.');
+          console.log('Verified negative, zero and positive Telegram balances using the reward history and mock submissions.');
           JS
           node --check 'Код.js'
           clasp push --force
-          clasp create-deployment --deploymentId "$DEPLOYMENT_ID" --description "Dasha Telegram reports actual points awarded or deducted"
+          clasp create-deployment --deploymentId "$DEPLOYMENT_ID" --description "Dasha Telegram reports the signed points balance"
           clasp list-deployments | grep -F "$DEPLOYMENT_ID" >/dev/null
 
       - name: Verify live quiz endpoint
