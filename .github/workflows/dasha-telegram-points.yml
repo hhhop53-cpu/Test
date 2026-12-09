@@ -1,0 +1,148 @@
+name: Dasha Telegram result points
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dasha-telegram-points.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dasha-google-apps-script-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clasp
+        run: npm install --global @google/clasp
+      - name: Verify and publish Dasha Telegram formatting
+        env:
+          CLASP_CREDENTIALS_JSON: ${{ secrets.CLASP_CREDENTIALS_JSON }}
+          SCRIPT_ID: 18qsGmeecVOv6LzvPfLBjZfYGAJdiKgUksYJGyjdFVsrLWBu2cNN16Fpq
+          DEPLOYMENT_ID: AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw
+        run: |
+          set -euo pipefail
+          test -n "$CLASP_CREDENTIALS_JSON"
+          printf '%s' "$CLASP_CREDENTIALS_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+          trap 'rm -f "$HOME/.clasprc.json"' EXIT
+          stage="$RUNNER_TEMP/dasha-telegram-stage"
+          mkdir -p "$stage"
+          printf '{"scriptId":"%s"}\n' "$SCRIPT_ID" > "$stage/.clasp.json"
+          cd "$stage"
+          clasp pull
+          clasp list-deployments | grep -F "$DEPLOYMENT_ID" >/dev/null
+
+          node - <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const path = 'Код.js';
+          const source = fs.readFileSync(path, 'utf8');
+          const start = source.indexOf('function dashaSubmit_(');
+          assert(start >= 0);
+          const tail = source.slice(start);
+          const call = tail.match(/dashaTelegram_\([^\r\n]*\);(?=\s*}\s*catch)/);
+          assert(call && call.index < tail.indexOf('return result;'), 'Unrecognized Telegram call in Dasha submit');
+          const replacement = [
+            'dashaTelegram_([',
+            "    '🌸 Даша завершила тест!',",
+            "    '📖 Уровень: '+level+' из '+DASHA_LEVELS,",
+            "    '📝 Результат: '+result.score+'/'+result.total,",
+            "    '⏱ Время: '+duration+' сек',",
+            "    result.passed ? '🎁 Начислено: +'+result.pointsAwarded+' баллов' :",
+            "      '⚠️ Штраф: −'+result.pointsPenalty+' баллов',",
+            "    '⭐ Баланс Даши: '+result.pointsBalance,",
+            "    result.passed ? '🏆 Уровень пройден!' : '🔁 Повтори тест до '+result.total+'/'+result.total",
+            "  ].join('\\n'));"
+          ].join('\n');
+          const offset = start + call.index;
+          const patched = source.slice(0, offset) + replacement + source.slice(offset + call[0].length);
+
+          const rows = [];
+          const messages = [];
+          const properties = new Map();
+          const sheet = {
+            getLastRow: () => rows.length + 1,
+            getRange: () => ({ getValues: () => rows }),
+            appendRow: row => rows.push(row)
+          };
+          const context = vm.createContext({
+            sheet, messages,
+            LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+            PropertiesService: { getScriptProperties: () => ({
+              getProperty: key => properties.get(key),
+              setProperty: (key, value) => properties.set(key, value)
+            }) }
+          });
+          vm.runInContext(patched, context);
+          vm.runInContext([
+            'dashaSheet_ = () => sheet;',
+            'dashaEpoch_ = () => "test-epoch";',
+            'dashaLevel_ = () => mockLevel;',
+            'dashaVerbRound_ = () => 0;',
+            'dashaStatus_ = () => ({ balance: 100, awarded: mockAwarded });',
+            'dashaTelegram_ = text => messages.push(text);'
+          ].join('\n'), context);
+          function verify(level, pass, alreadyAwarded, scoreLine, pointsLine, balance) {
+            Object.assign(context, { mockLevel: level, mockAwarded: alreadyAwarded ? { [level]: true } : {} });
+            const bank = vm.runInContext('DASHA_BANK[mockLevel - 1]', context);
+            const payload = {
+              level,
+              attemptId: 'message_check_' + rows.length,
+              durationSeconds: 30,
+              variant: JSON.stringify(bank.map(q => q[0])),
+              answers: bank.map((q, i) => ({
+                questionId: 'q' + (i + 1),
+                selectedIndex: i === 0 && !pass ? (q[2] + 1) % q[1].length : q[2]
+              }))
+            };
+            context.payload = payload;
+            const result = vm.runInContext('dashaSubmit_(payload)', context);
+            assert.equal(result.ok, true);
+            assert.equal(result.pointsBalance, balance);
+            const message = messages.at(-1);
+            assert(message.includes(scoreLine));
+            assert(message.includes(pointsLine));
+            assert(message.includes('Баланс Даши: ' + balance));
+            const count = messages.length;
+            assert.equal(vm.runInContext('dashaSubmit_(payload).duplicate', context), true);
+            assert.equal(messages.length, count);
+          }
+
+          verify(82, true, false, '20/20', 'Начислено: +60 баллов', 160);
+          verify(82, false, false, '19/20', 'Штраф: −40 баллов', 60);
+          verify(70, false, false, '14/15', 'Штраф: −30 баллов', 70);
+          verify(82, true, true, '20/20', 'Начислено: +0 баллов', 100);
+          fs.writeFileSync(path, patched);
+          console.log('Verified Telegram text for rewards, penalties and duplicate attempts with mocks.');
+          JS
+          node --check 'Код.js'
+          clasp push --force
+          clasp create-deployment --deploymentId "$DEPLOYMENT_ID" --description "Dasha Telegram reports actual points awarded or deducted"
+          clasp list-deployments | grep -F "$DEPLOYMENT_ID" >/dev/null
+
+      - name: Verify live quiz endpoint
+        env:
+          DEPLOYMENT_ID: AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.error, urllib.request
+          url = ('https://script.google.com/macros/s/' + os.environ['DEPLOYMENT_ID']
+                 + '/exec?action=getTest&callback=verifyDasha&v=')
+          for attempt in range(5):
+              try:
+                  with urllib.request.urlopen(url + str(time.time()), timeout=25) as response:
+                      body = response.read().decode()
+                  result = json.loads(body[body.index('(')+1:body.rindex(')')])
+                  if result.get('ok') and result.get('questions'):
+                      print('Existing quiz URL returns questions.')
+                      break
+              except (OSError, ValueError):
+                  pass
+              if attempt < 4:
+                  time.sleep(8)
+          else:
+              raise RuntimeError('Live quiz endpoint verification failed.')
+          PY
