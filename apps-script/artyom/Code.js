@@ -1436,7 +1436,7 @@ function rewardStatusFromSheet_(sheet, epoch) {
   },0);
   // Existing legacy spending is preserved; new GitHub entries are incremental.
   const spent = legacySpent + journalSpent + penaltyTotal;
-  return {balance:Math.max(0,earned + journalAdjustment - spent),earned:earned,
+  return {balance:earned + journalAdjustment - spent,earned:earned,
     spent:spent,legacySpent:legacySpent,earnedSets:earnedSets,
     history:earnedHistory.concat(transactions,penaltyHistory).sort(function(a,b){return String(b.date).localeCompare(String(a.date));})};
 }
@@ -1970,7 +1970,7 @@ function verifyAndSave_(data) {
     const pointsAwarded = rewardGranted ? REWARD_POINTS : 0;
     const penaltyApplied = currentSetNumber >= PENALTY_START_SET && !passed;
     const pointsPenalty = penaltyApplied ? PENALTY_POINTS : 0;
-    const pointsBalanceAfter = Math.max(0,rewardBefore.balance + pointsAwarded - pointsPenalty);
+    const pointsBalanceAfter = rewardBefore.balance + pointsAwarded - pointsPenalty;
     const submittedAt = new Date();
     const duration = Math.max(0, Math.min(86400, Number(data.durationSeconds) || 0));
 

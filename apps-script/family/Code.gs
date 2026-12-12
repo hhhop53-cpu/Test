@@ -17,7 +17,7 @@ function spend(d){
  const existing=j.transactions.find(t=>t.id===id);if(existing){if(existing.amount!==n||existing.type!=='spend')throw Error('Конфликт операции');return {ok:true,duplicate:true};}
  const raw=UrlFetchApp.fetch(k.api+'?action=getRewards&callback=familyCheck').getContentText();
  const m=raw.match(/^\s*familyCheck\((.*)\);?\s*$/s);if(!m)throw Error('Баланс недоступен');
- const b=JSON.parse(m[1]);if(!b.ok||!Number.isFinite(b.pointsBalance)||b.pointsBalance<n)throw Error('Недостаточно баллов или баланс недоступен');
+ const b=JSON.parse(m[1]);if(!b.ok||!Number.isFinite(b.pointsBalance)||(d.child==='dasha'&&b.pointsBalance<n))throw Error('Недостаточно баллов или баланс недоступен');
  j.transactions.push({id,type:'spend',amount:n,date:new Date().toISOString(),reason:String(d.reason||'Списание родителем').slice(0,200)});
  const res=UrlFetchApp.fetch(url,{method:'put',headers,contentType:'application/json',payload:JSON.stringify({message:'Family cabinet: spend points',sha:file.sha,content:Utilities.base64Encode(JSON.stringify(j,null,2)+'\n',Utilities.Charset.UTF_8),branch:'main'}),muteHttpExceptions:true});
  if(res.getResponseCode()!==200)throw Error('Запись не подтверждена; повторите ту же операцию');

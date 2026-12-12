@@ -1,7 +1,9 @@
 name: Family cabinet - deploy web app
 on:
   push:
+    branches: [main]
     paths:
+      - 'apps-script/family/Code.gs'
       - '.github/workflows/family-deploy.yml'
   workflow_dispatch:
 permissions:
@@ -20,9 +22,24 @@ jobs:
           printf '%s' "$CLASP_CREDENTIALS_JSON" > "$HOME/.clasprc.json"
           chmod 600 "$HOME/.clasprc.json"
           trap 'rm -f "$HOME/.clasprc.json"' EXIT
-          cd apps-script/family
+          source_file="$GITHUB_WORKSPACE/apps-script/family/Code.gs"
+          node --check < "$source_file"
+          stage="$RUNNER_TEMP/family-publish"
+          mkdir -p "$stage"
+          cd "$stage"
           printf '{"scriptId":"1qD2W2we64f1joluiTu7u2Kk9yhUASPpTa8wUYPPzIKFsLKtUOWLqtdrD"}' > .clasp.json
-          printf '{"timeZone":"Europe/Moscow","exceptionLogging":"STACKDRIVER","runtimeVersion":"V8","webapp":{"access":"MYSELF","executeAs":"USER_DEPLOYING"}}' > appsscript.json
-          clasp push --force
-          clasp deploy --description "Family Cabinet private web app"
-          clasp deployments
+          deployment_id='AKfycbyv9nRyYn8Wd7ek41fIqNffDk5iBxv9noZoHiyWxsXEA8qqrhqfgiYi3P7HGbAjgAIAxQ'
+          clasp pull
+          clasp list-deployments | grep -F "$deployment_id" >/dev/null
+          test -s appsscript.json
+          test -s Index.html
+          code_path=Code.js
+          if [[ -f Code.gs ]]; then code_path=Code.gs; fi
+          test -s "$code_path"
+          # The live project contains only the parent app. Keep its manifest and UI.
+          if ! cmp -s "$code_path" "$source_file"; then
+            cp "$source_file" "$code_path"
+            clasp push --force
+          fi
+          clasp create-deployment --deploymentId "$deployment_id" --description "Family cabinet allows parent deductions below zero for Artyom"
+          clasp list-deployments | grep -F "$deployment_id" >/dev/null

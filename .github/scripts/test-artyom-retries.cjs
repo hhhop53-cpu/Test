@@ -261,3 +261,23 @@ const last75=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'74'});const row75=Array(13)
 const last85=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'84'});const row85=Array(13).fill('');row85[8]=JSON.stringify({student:'Артём',setNumber:85,verified:true,passed:true,score:25,total:25});last85.rows.push(row85);assert(last85.run('currentSetPayload_()').setNumber===86,'Verified 85 must unlock 86');
 
 const last95=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'94'});const row95=Array(13).fill('');row95[8]=JSON.stringify({student:'Артём',setNumber:95,verified:true,passed:true,score:25,total:25});last95.rows.push(row95);assert(last95.run('currentSetPayload_()').setNumber===96,'Verified 95 must unlock 96');
+
+const signed=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'15'});
+signed.run('rewardStatusFromSheet_=__originalRewardStatus; readArtyomRewardJournal_=()=>[]');
+signed.run('var telegramBalance; sendTelegramTestResult_ = info => {telegramBalance = info.pointsBalance;}');
+function signedSubmit(id, pass) {
+  const quiz=signed.run('currentSetPayload_()');
+  const answers=signed.run('buildSetQuestions_('+quiz.setNumber+')').map(q=>({
+    questionId:q.id,selectedIndex:pass?q.correctIndex:(q.correctIndex+1)%4
+  }));
+  signed.context.__testRequest={attemptId:id,testId:quiz.testId,setNumber:quiz.setNumber,answers};
+  return signed.run('verifyAndSave_(__testRequest)');
+}
+assert(signed.run('currentSetPayload_().pointsBalance')===0,'Starts at zero.');
+assert(signedSubmit('signedfail001',false).pointsBalance===-10,'Failed test goes below zero.');
+assert(signed.run('telegramBalance')===-10,'Telegram reports negative balance.');
+assert(signed.run('verifyAndSave_(__testRequest).pointsBalance')===-10,'Duplicate preserves negative balance.');
+signed.run("readArtyomRewardJournal_=()=>[{id:'test_adjust',type:'adjustment',amount:110,date:'',reason:''},{id:'test_spend',type:'spend',amount:150,date:'',reason:''}]");
+assert(signed.run('currentSetPayload_().pointsBalance')===-50,'Manual spend of 150 against 100 leaves −50.');
+assert(signedSubmit('signedpass001',true).pointsBalance===30,'Perfect test adds reward to the negative balance.');
+console.log('PASS: test penalty, parent spend, duplicate and Telegram preserve negative balances.');
