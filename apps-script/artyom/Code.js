@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 105;
+const TOTAL_SETS = 115;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -1272,7 +1272,126 @@ function buildMixed105Questions_(n,r){
 for(let n=96;n<=105;n++)TEST_SETS.push({title:'Mixed English A2–B1 · Revision · '+(n-95)+'/10',questions:[]});
 
 
+const MIX_REVISION_ACTIONS_ = [
+  ['walk home','walking home'], ['play board games','playing board games'],
+  ['make sandwiches','making sandwiches'], ['feed the birds','feeding the birds'],
+  ['write emails','writing emails'], ['help with dinner','helping with dinner'],
+  ['stay after school','staying after school'], ['paint pictures','painting pictures'],
+  ['sort recycling','sorting recycling'], ['join video calls','joining video calls'],
+  ['play the drums','playing the drums'], ['keep a calendar','keeping a calendar'],
+  ['share headphones','sharing headphones'], ['bring a water bottle','bringing a water bottle'],
+  ['study in the library','studying in the library'], ['shop online','shopping online'],
+  ['clean the windows','cleaning the windows'], ['take the stairs','taking the stairs'],
+  ['send voice messages','sending voice messages'], ['borrow books','borrowing books']
+];
+const MIX_REVISION_VOICE_ = [
+  ['coach','training plans','prepare','prepares','prepared','preparing'],
+  ['librarian','library books','label','labels','labeled','labeling'],
+  ['chef','lunch boxes','pack','packs','packed','packing'],
+  ['designer','posters','print','prints','printed','printing'],
+  ['gardener','flowers','water','waters','watered','watering'],
+  ['mechanic','bicycles','repair','repairs','repaired','repairing'],
+  ['assistant','documents','copy','copies','copied','copying'],
+  ['photographer','photos','edit','edits','edited','editing'],
+  ['student','new words','record','records','recorded','recording'],
+  ['manager','schedules','update','updates','updated','updating']
+];
+const MIX_REVISION_TENSES_ = [
+  ['the model','build','builds','built','built','building'],
+  ['the essay','write','writes','wrote','written','writing'],
+  ['the project','finish','finishes','finished','finished','finishing'],
+  ['the equipment','clean','cleans','cleaned','cleaned','cleaning'],
+  ['the report','prepare','prepares','prepared','prepared','preparing'],
+  ['the notes','copy','copies','copied','copied','copying'],
+  ['the slides','edit','edits','edited','edited','editing'],
+  ['the game level','test','tests','tested','tested','testing'],
+  ['the book','read','reads','read','read','reading'],
+  ['the presentation','practice','practices','practiced','practiced','practicing']
+];
+
+function buildMixed115Questions_(setNumber, round) {
+  const offset = setNumber - 106;
+  const seed = offset + round;
+  const name = ['Ruby','Charlie','Hannah','Oscar','Alice','Ethan','Nina','Isaac','Eva','Theo','Zoe'][seed % 11];
+  const questions = [];
+  function add(type, prompt, answer, wrong, explanation) {
+    const index = (questions.length + seed) % 4;
+    const options = wrong.slice();
+    options.splice(index, 0, answer);
+    questions.push(q_(type, prompt, ...options, index, explanation));
+  }
+
+  for (let i = 0; i < 10; i++) {
+    const [verb, gerund] = MIX_REVISION_ACTIONS_[(offset * 3 + round * 7 + i) % MIX_REVISION_ACTIONS_.length];
+    switch ((seed + i) % 5) {
+      case 0:
+        add('Used to · Past habit', name+' ___ '+verb+' every week, but no longer does that.',
+          'used to', ['is used to','gets used to','use to'], 'Used to + V1 — привычка в прошлом.');
+        break;
+      case 1:
+        add('Used to · Be used to', name+' does this often, so it feels normal. '+name+' ___ '+gerund+'.',
+          'is used to', ['used to','use to','is used'], 'Be used to + V-ing — уже привык.');
+        break;
+      case 2:
+        add('Used to · Get used to', 'It still feels new, but it is getting easier. '+name+' ___ '+gerund+'.',
+          'is getting used to', ['used to','is used','gets use to'], 'Get used to + V-ing — постепенно привыкать.');
+        break;
+      case 3:
+        add('Used to · Question', 'Did '+name+' ___ '+verb+' in primary school?',
+          'use to', ['used to','is used to','getting used to'], 'После did используется use to + V1.');
+        break;
+      case 4:
+        add('Used to · Negative', 'This is a new habit. '+name+' did not ___ '+verb+' before.',
+          'use to', ['used to','be used','getting used to'], 'После did not используется use to + V1.');
+    }
+  }
+
+  const phrasal = PV21_BANK_.concat(PV17_BANK_.filter(item => !PV21_BANK_.some(old => old[0] === item[0])));
+  for (let i = 0; i < 5; i++) {
+    const index = (offset * 5 + round * 7 + i) % phrasal.length;
+    const [verb, translation, context] = phrasal[index];
+    const mode = (seed + i) % 3;
+    const column = mode === 0 ? 1 : 0;
+    const answer = mode === 0 ? translation : verb;
+    const wrong = [...new Set([7,13,19,23,29,1,2].map(step => phrasal[(index + step) % phrasal.length][column]))]
+      .filter(option => option !== answer).slice(0, 3);
+    const prompt = mode === 0 ? 'Что значит «'+verb+'»?'
+      : mode === 1 ? 'Как по-английски «'+translation+'»?' : context+' (смысл: '+translation+')';
+    add('Phrasal verbs · Practice', prompt, answer, wrong, verb+' — '+translation+'.');
+  }
+
+  for (let i = 0; i < 5; i++) {
+    const pattern = (offset * 3 + round * 3 + i) % MIX_VOICE_.length;
+    const [tense, active, passive, ...wrong] = MIX_VOICE_[pattern];
+    const [subject, object, base, third, past, ing] = MIX_REVISION_VOICE_[(seed + i) % MIX_REVISION_VOICE_.length];
+    const forms = {check:base, checks:third, checked:past, checking:ing};
+    const adapt = sentence => sentence.replaceAll('teacher', subject).replaceAll('tests', object)
+      .replace(/\b(check|checks|checked|checking)\b/g, form => forms[form]);
+    if ((seed + i) % 2 === 0) {
+      add('Voice · Passive', 'Преобразуй в Passive Voice, сохраняя время: '+adapt(active),
+        adapt(passive), wrong.map(adapt), tense+' — '+adapt(passive));
+    } else {
+      const wrongActive = [1,3,5].map(step => adapt(MIX_VOICE_[(pattern + step) % MIX_VOICE_.length][1]));
+      add('Voice · Active', 'Преобразуй в Active Voice, сохраняя время: '+adapt(passive),
+        adapt(active), wrongActive, tense+' — '+adapt(active));
+    }
+  }
+
+  for (let i = 0; i < 5; i++) {
+    const [tense, prompt, answer, ...wrong] = MIX_TENSES_[(offset * 5 + round * 7 + i) % MIX_TENSES_.length];
+    const [object, base, third, past, participle, ing] = MIX_REVISION_TENSES_[(seed + i) % MIX_REVISION_TENSES_.length];
+    const forms = {do:base, does:third, did:past, done:participle, doing:ing};
+    const adapt = option => option.replace(/\b(do|does|did|done|doing)\b/g, form => forms[form]);
+    add('Tenses · '+tense, 'Вставь форму ('+tense+'): '+prompt.replaceAll('Alex', name)
+      .replaceAll('his homework', object).replace('is still working', 'has not stopped'),
+      adapt(answer), wrong.map(adapt), tense+' — '+adapt(answer));
+  }
+  return questions;
+}
+for (let n = 106; n <= 115; n++) TEST_SETS.push({title:'Mixed English A2–B1 · Revision · '+(n-105)+'/10',questions:[]});
+
 function buildSetQuestions_(setNumber) {
+ if(setNumber>=106)return buildMixed115Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=96)return buildMixed105Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=86)return buildMixed95Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=76)return buildMixed85Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
@@ -1737,7 +1856,28 @@ function unlockNextAdverbsAfterVerifiedSet95_() {
   if (completed95) props.setProperty(PROGRESS_KEY, '95');
 }
 
+function unlockSet106IfCompleted_(sheet) {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(PROGRESS_KEY) !== '104') return;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const completed = sheet.getRange(2, 9, lastRow - 1, 1).getValues().some(function(row) {
+    try {
+      const d = JSON.parse(String(row[0] || '{}'));
+      return d.student === 'Артём' && Number(d.setNumber) === 105 &&
+        d.verified === true && d.passed === true && Number(d.score) === 25 && Number(d.total) === 25;
+    } catch (ignore) { return false; }
+  });
+  if (completed) props.setProperty(PROGRESS_KEY, '105');
+}
+
 function currentSetPayload_() {
+  if (PropertiesService.getScriptProperties().getProperty(PROGRESS_KEY) === '104') {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try { unlockSet106IfCompleted_(getOrCreateSheet_()); }
+    finally { lock.releaseLock(); }
+  }
  unlockNextAdverbsAfterVerifiedSet95_();
  unlockNextAdverbsAfterVerifiedSet85_();
  unlockNextAdverbsAfterVerifiedSet75_();
@@ -1851,6 +1991,7 @@ function verifyAndSave_(data) {
   try {
     const sheet = getOrCreateSheet_();
     const epoch = rewardEpoch_();
+    unlockSet106IfCompleted_(sheet);
     const rewardBefore = rewardStatusFromSheet_(sheet, epoch);
     const lastRow = sheet.getLastRow();
 

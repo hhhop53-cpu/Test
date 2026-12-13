@@ -98,7 +98,7 @@ const phrasalContext = {
 };
 vm.createContext(phrasalContext);
 vm.runInContext(source,phrasalContext,{timeout:5000});
-if(vm.runInContext('TEST_SETS.length===105 && TOTAL_SETS===105',phrasalContext)!==true)throw Error('Expected 105 complete sets');
+if(vm.runInContext('TEST_SETS.length===115 && TOTAL_SETS===115',phrasalContext)!==true)throw Error('Expected 115 complete sets');
 const phraseCoverage = new Set();
 const expectedWords = [
   'wake up','get up','turn on','look for','put on',
@@ -208,3 +208,21 @@ for(let n=76;n<=85;n++)for(let r=0;r<30;r++){const qs=vm.runInContext('buildMixe
 for(let n=86;n<=95;n++)for(let r=0;r<30;r++){const qs=vm.runInContext('buildMixed95Questions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>q.options.length!==4||new Set(q.options).size!==4)||qs.filter(q=>q.type.startsWith('Used to')).length!==10)throw Error('Invalid revision bank '+n+' round '+r);}
 
 for(let n=96;n<=105;n++)for(let r=0;r<30;r++){const qs=vm.runInContext('buildMixed105Questions_('+n+','+r+')',phrasalContext);if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>q.options.length!==4||new Set(q.options).size!==4)||qs.filter(q=>q.type.startsWith('Used to')).length!==10||qs.filter(q=>q.type.startsWith('Phrasal verbs')).length!==5||qs.filter(q=>q.type.startsWith('Voice')).length!==5||qs.filter(q=>q.type.startsWith('Tenses')).length!==5)throw Error('Invalid revision bank '+n+' round '+r);}
+
+const firstRoundSignatures = new Set();
+for (let n=106;n<=115;n++) {
+ const variants = new Set();
+ for (let r=0;r<30;r++) {
+  const qs=vm.runInContext('buildMixed115Questions_('+n+','+r+')',phrasalContext);
+  const counts=[['Used to',10],['Phrasal verbs',5],['Voice',5],['Tenses',5]];
+  if(qs.length!==25 || new Set(qs.map(q=>q.prompt)).size!==25 ||
+     qs.some(q=>q.options.length!==4 || new Set(q.options).size!==4 || !q.options[q.correctIndex]) ||
+     counts.some(([type,count])=>qs.filter(q=>q.type.startsWith(type)).length!==count))
+    throw Error('Invalid 106–115 bank '+n+' round '+r);
+  const signature=JSON.stringify(qs.map(q=>[q.prompt,q.options]));
+  if(variants.has(signature))throw Error('Repeated retry variant in set '+n);
+  variants.add(signature);
+  if(r===0)firstRoundSignatures.add(signature);
+ }
+}
+if(firstRoundSignatures.size!==10)throw Error('Expected ten distinct new tests');

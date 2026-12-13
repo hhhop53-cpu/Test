@@ -135,7 +135,7 @@ const status=active.run('englishCoachStatus()');
 assert.equal(status.perfectToday,2);
 
 const exhausted=makeHarness('2026-11-28T14:00:00Z');
-exhausted.attempt('2026-11-25T14:00:00Z',25,25,30);
+exhausted.attempt('2026-11-25T14:00:00Z',25,25,exhausted.run('TOTAL_SETS'));
 assert.equal(exhausted.run('englishCoachTick()').finished,true);
 assert.equal(exhausted.sent.length,0);
 
