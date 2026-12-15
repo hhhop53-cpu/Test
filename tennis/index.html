@@ -22,7 +22,7 @@ el.innerHTML=(id<0?'<h2>Все матчи сыграны</h2>':'<article><strong
 if(document.forms[0])document.forms[0].onsubmit=e=>{e.preventDefault();let v=Array.from(document.querySelectorAll('input'),x=>+x.value);if(v[0]===v[1])return alert('Введите счёт с победителем');save(v)}
 }
 scrollTo(0,0)}
-const endpoint='https://court-eight-ms28.timelessbream4.chatgpt.site/scores',key='ms28-v1'
+const endpoint='https://court-eight-ms28.timelessbream4.chatgpt.site/scores',key='ms28-20261215'
 let server=Array(28).fill(null),pending={},known=false,online=false,durable=true,edit=0
 try{let c=JSON.parse(localStorage.getItem(key));if(c){server=c.server;pending=c.pending;known=c.known}}catch{durable=false}
 function combine(){scores=server.slice();for(let i in pending)scores[i]=pending[i].v}
