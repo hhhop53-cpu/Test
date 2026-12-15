@@ -1,14 +1,14 @@
-<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Теннис · Турнир · 28 матчей</title>
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Теннис · Турнир · 8 игроков</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#143d34;font:16px Arial,sans-serif}main{max-width:680px;margin:auto;padding:20px 14px 60px}header{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}small{margin-left:auto;font-size:13px}nav{display:flex;margin:22px 0 16px;background:#e3e8de;border-radius:14px;padding:4px}button,input{font:inherit;color:inherit;border:none;border-radius:11px;font-weight:bold}button{background:none;cursor:pointer;padding:13px;flex:1}nav .on{background:white;box-shadow:0 1px 5px #143d3420}article{background:#10493d;color:white;padding:22px 16px 16px;text-align:center;border-radius:20px;position:relative;overflow:hidden}article:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.8%,#ffffff12 50%,transparent 50.2%);pointer-events:none}strong{color:#d7fb70;letter-spacing:1.6px;font-size:12px}form>div,.row{display:grid;grid-template-columns:1fr 54px 1fr;align-items:center}form>div{margin:22px 0;font-size:clamp(19px,5vw,25px);font-weight:bold}input{display:block;width:100%;max-width:128px;text-align:center;font-size:44px;background:white;color:#10493d;margin:12px auto 0;padding:12px 0}form b{margin-top:37px}.go{background:#d6fa69;color:#113f34;width:100%;padding:16px}.row{width:100%;background:white;margin:5px 0;padding:15px 10px;font-size:15px;position:relative}.row span:first-child{text-align:right}.row span:last-child{text-align:left}.row i{position:absolute;left:9px;color:#778a81;font:12px Arial}.row b{font-size:13px}.active,tr:first-child{background:#def4b4}h2{font-size:21px;margin:26px 0 13px}p,summary{font-size:14px;line-height:1.5;color:#516b61}table{width:100%;border-spacing:0;border-radius:14px;overflow:hidden;background:white;text-align:center;font-weight:bold}td,th{padding:15px 3px;border-bottom:1px solid #eef0ea}th{background:#10493d;font-size:13px;color:white}td:nth-child(2){text-align:left}#msg{color:#a53617}summary{cursor:pointer;padding:15px 0}button:disabled{opacity:.6}
 </style><main><header><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#c5ef4d" stroke="#164638"/><path d="M2 12Q18 14 18 1M14 31Q14 18 30 20" fill="none" stroke="#164638" stroke-width="2"/></svg>Теннис<small id="count"></small></header><nav><button onclick="show(false)">Матчи</button><button onclick="show(true)">Рейтинг</button></nav><div id="msg"></div><section>Загрузка…</section></main>
 <script>
 const names='Максим Антон Паша Вадим Лена Алена Аня Настя'.split(' '),p=names.slice(),games=[],el=document.querySelector('section'),msg=document.querySelector('#msg')
 for(let i=0;i<7;i++){for(let j=0;j<4;j++)games.push([p[j],p[7-j]]);p.splice(1,0,p.pop())}
-let scores,rank=false,id,busy=false
+let scores,rank=false,id,busy=false,initial=true,chosen,again=false
 function show(tab,index){
 if(!scores)return
-rank=tab;id=index??scores.indexOf(null)
+chosen=index;rank=tab;id=index==null?scores.indexOf(null):index
 document.querySelectorAll('nav button').forEach((b,i)=>b.className=i==+tab?'on':'')
 document.querySelector('#count').textContent=scores.filter(Boolean).length+' из 28 матчей'
 let rows=games.map(([a,b],i)=>'<button class="row '+(i===id?'active':'')+'" onclick="show(false,'+i+')"><span>'+a+'</span><i>'+(i+1)+'</i><b>'+(pending[i]?"• ":"")+(scores[i]?.join(' : ')||'—')+'</b><span>'+b+'</span></button>')
@@ -29,8 +29,10 @@ function combine(){scores=server.slice();for(let i in pending)scores[i]=pending[
 function persist(){try{localStorage.setItem(key,JSON.stringify({server,pending,known}));durable=true}catch{durable=false}}
 function equal(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function notice(){
+msg.style.color=initial||online?'#356052':'#a53617'
+if(initial){msg.textContent='Загружаем результаты…';return}
 let keys=Object.keys(pending),conflicts=keys.filter(i=>pending[i].conflict)
-msg.innerHTML=(online?'':known?'Нет связи. Показаны последние данные с этого устройства. ':'Общий счёт пока не загружен. ')+(keys.length?'На этом устройстве ждут отправки: '+keys.map(i=>'№'+(+i+1)).join(', ')+'. ':'')+(!durable?'Не закрывайте вкладку. Память браузера недоступна. ':'')+conflicts.map(i=>'<p>Матч '+(+i+1)+' · общий счёт '+(server[i]||[]).join(':')+', ваш '+(pending[i].v||[]).join(':')+'<br><button onclick="resolveGame('+i+',false)">Оставить общий</button><button onclick="resolveGame('+i+',true)">Отправить мой</button></p>').join('')+(!online||keys.length?'<button onclick="sync()">Обновить</button>':'')
+msg.innerHTML=(online?'':known?'Сервер недоступен. Видны последние сохранённые результаты. ':'Сервер недоступен. Пока видны только результаты с этого телефона. ')+(keys.length?'На этом устройстве ждут отправки: '+keys.map(i=>'№'+(+i+1)).join(', ')+'. ':'')+(!durable?'Не закрывайте вкладку. Память браузера недоступна. ':'')+conflicts.map(i=>'<p>Матч '+(+i+1)+' · общий счёт '+(server[i]||[]).join(':')+', ваш '+(pending[i].v||[]).join(':')+'<br><button onclick="resolveGame('+i+',false)">Оставить общий</button><button onclick="resolveGame('+i+',true)">Отправить мой</button></p>').join('')+(!online||keys.length?'<button onclick="sync()">Обновить</button>':'')
 }
 function resolveGame(i,mine){if(mine)pending[i]={prev:server[i],v:pending[i].v};else delete pending[i];combine();persist();notice();show(true);sync()}
 function save(v){
@@ -39,14 +41,15 @@ pending[id]={v,prev:old?old.prev:scores[id]}
 combine();persist();notice();show(true);sync()
 }
 async function request(payload){
-let c=new AbortController(),timer=setTimeout(()=>c.abort(),7000)
-try{let r=await fetch(endpoint,{cache:'no-store',signal:c.signal,...(payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})})
+let c=typeof AbortController==='function'?new AbortController():{},timer
+let timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{if(c.abort)c.abort();reject(Error('timeout'))},9000)})
+try{let r=await Promise.race([timeout,fetch(endpoint,{cache:'no-store',signal:c.signal,...(payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{ })})])
 if(!r.ok)throw Error(String(r.status))
 let d=await r.json()
 if(!Array.isArray(d)||d.length!==28||!d.every(v=>v===null||Array.isArray(v)&&v.length===2&&v.every(Number.isInteger)))throw Error()
 return d}finally{clearTimeout(timer)}}
 async function sync(){
-if(busy)return
+if(busy){again=true;return}
 busy=true;let before=JSON.stringify(scores)
 try{
 server=await request();known=true;online=true
@@ -54,14 +57,17 @@ for(let k of Object.keys(pending)){
 let item=pending[k];if(!item)continue
 if(equal(server[k],item.v)){delete pending[k];continue}
 if(!equal(server[k],item.prev)){item.conflict=true;continue}
-server=await request({i:+k,v:item.v,prev:item.prev})
+try{server=await request({i:+k,v:item.v,prev:item.prev})}catch(e){
+if(e.message!=='409')throw e
+server=await request()
+if(pending[k]===item){if(equal(server[k],item.v))delete pending[k];else item.conflict=true}
+continue}
 if(pending[k]===item&&equal(server[k],item.v))delete pending[k]
 else if(pending[k]&&equal(server[k],item.v))pending[k].prev=item.v
 }
 }catch{online=false}
-finally{busy=false;persist();let form=document.forms[0],typing=form&&Array.from(form.querySelectorAll('input')).some(x=>x===document.activeElement||x.value!==x.defaultValue)
-if(!typing){combine();if(before!==JSON.stringify(scores))show(rank)}
-else{}
-notice()}}
-combine();show(false);notice();sync();setInterval(sync,10000);window.addEventListener('online',sync)
+finally{busy=false;initial=false;persist();let form=document.forms[0],typing=form&&Array.from(form.querySelectorAll('input')).some(x=>x===document.activeElement||x.value!==x.defaultValue)
+if(!typing){combine();if(before!==JSON.stringify(scores))show(rank,chosen)}
+notice();if(again){again=false;sync()}}}
+combine();show(false);notice();sync();setInterval(sync,10000);window.addEventListener('online',sync);window.addEventListener('pageshow',()=>{if(!initial)sync()})
 </script></html>
