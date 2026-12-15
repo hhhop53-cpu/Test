@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 115;
+const TOTAL_SETS = 125;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -1390,7 +1390,134 @@ function buildMixed115Questions_(setNumber, round) {
 }
 for (let n = 106; n <= 115; n++) TEST_SETS.push({title:'Mixed English A2–B1 · Revision · '+(n-105)+'/10',questions:[]});
 
+
+const IRREGULAR_VERBS_ = [["be","was/were","been","быть","ready for the trip"],["become","became","become","становиться","more confident"],["begin","began","begun","начинать","the lesson"],["break","broke","broken","ломать","the old lock"],["bring","brought","brought","приносить","all the books"],["build","built","built","строить","a model bridge"],["buy","bought","bought","покупать","the tickets"],["catch","caught","caught","ловить","the ball"],["choose","chose","chosen","выбирать","a team name"],["come","came","come","приходить","back from school"],["cost","cost","cost","стоить","less than expected"],["cut","cut","cut","резать","the paper into strips"],["do","did","done","делать","the homework"],["draw","drew","drawn","рисовать","a map"],["drink","drank","drunk","пить","all the water"],["drive","drove","driven","водить машину","to the station"],["eat","ate","eaten","есть","lunch"],["fall","fell","fallen","падать","off the chair"],["feed","fed","fed","кормить","the rabbit"],["feel","felt","felt","чувствовать","much better"],["fight","fought","fought","драться","in a tournament"],["find","found","found","находить","the missing key"],["fly","flew","flown","летать","over the mountains"],["forget","forgot","forgotten","забывать","the password"],["freeze","froze","frozen","замерзать","overnight"],["get","got","got/gotten","получать","a reply"],["give","gave","given","давать","everyone a copy"],["go","went","gone","идти","to the library"],["grow","grew","grown","выращивать","tomatoes"],["hang","hung","hung","вешать","the picture"],["have","had","had","иметь","enough time to finish"],["hear","heard","heard","слышать","the good news"],["hide","hid","hidden","прятать","the birthday present"],["hit","hit","hit","ударять","the target"],["hold","held","held","держать","the door open"],["hurt","hurt","hurt","причинять боль","his knee"],["keep","kept","kept","хранить","the letters in a box"],["know","knew","known","знать","about the plan"],["lead","led","led","вести за собой","the group"],["leave","left","left","уходить","for the airport"],["lend","lent","lent","одалживать","her bike to a friend"],["let","let","let","позволять","us use the gym"],["lie","lay","lain","лежать","on the floor"],["lose","lost","lost","терять","his gloves"],["make","made","made","изготавливать","a paper boat"],["mean","meant","meant","означать","something different"],["meet","met","met","встречать","the new teacher"],["pay","paid","paid","платить","for the lesson"],["put","put","put","класть","the box on the shelf"],["read","read","read","читать","the first chapter"],["ride","rode","ridden","ездить верхом","a horse"],["ring","rang","rung","звонить","the doorbell"],["rise","rose","risen","подниматься","above the trees"],["run","ran","run","бегать","three kilometers"],["say","said","said","говорить (произносить)","the same thing"],["see","saw","seen","видеть","the new film"],["sell","sold","sold","продавать","all the posters"],["send","sent","sent","отправлять","the invitation"],["set","set","set","устанавливать","the alarm"],["shake","shook","shaken","трясти","the bottle"],["shine","shone","shone","светить","through the clouds"],["shoot","shot","shot","бить по мячу","the ball into the net"],["show","showed","shown","показывать","us the photos"],["shut","shut","shut","закрывать","the window"],["sing","sang","sung","петь","the first song"],["sink","sank","sunk","тонуть","to the bottom"],["sit","sat","sat","сидеть","in the front row"],["sleep","slept","slept","спать","for eight hours"],["speak","spoke","spoken","разговаривать","to the coach"],["spend","spent","spent","тратить","all the money"],["stand","stood","stood","стоять","outside for an hour"],["steal","stole","stolen","красть","the old painting"],["stick","stuck","stuck","приклеивать","the note to the door"],["swear","swore","sworn","клясться","to tell the truth"],["swim","swam","swum","плавать","across the pool"],["take","took","taken","брать","the wrong bag"],["teach","taught","taught","обучать","the class"],["tear","tore","torn","рвать","the old poster"],["tell","told","told","рассказывать","the whole story"],["think","thought","thought","думать","about the problem"],["throw","threw","thrown","бросать","the ball over the fence"],["understand","understood","understood","понимать","the instructions"],["wake","woke","woken","будить","the children"],["wear","wore","worn","носить (одежду)","the new uniform"],["win","won","won","побеждать","the first round"],["write","wrote","written","писать","the final paragraph"],["bite","bit","bitten","кусать","into the apple"],["blow","blew","blown","дуть","across the field"],["bleed","bled","bled","кровоточить","for several minutes"],["beat","beat","beaten","побеждать соперника","the other team"],["bend","bent","bent","сгибать","the wire"],["arise","arose","arisen","возникать","during the meeting"],["bet","bet","bet","держать пари","on the result"],["burst","burst","burst","лопаться","without warning"],["deal","dealt","dealt","справляться (с чем-либо)","with the problem"],["dig","dug","dug","копать","a hole in the garden"],["flee","fled","fled","убегать","from the town"],["forbid","forbade","forbidden","запрещать","them to go outside"],["forgive","forgave","forgiven","прощать","the mistake"],["grind","ground","ground","молоть","the coffee beans"],["kneel","knelt","knelt","вставать на колени","beside the injured player"],["lay","laid","laid","укладывать","the books flat on the shelf"],["light","lit","lit","зажигать","the candles"],["quit","quit","quit","бросать занятие","the club"],["seek","sought","sought","искать","medical advice"],["sew","sewed","sewn","шить","a pocket onto the bag"],["slide","slid","slid","скользить","across the ice"],["smell","smelt","smelt","нюхать","the flowers"],["sow","sowed","sown","сеять","the seeds"],["speed","sped","sped","мчаться","past the school"],["spell","spelt","spelt","произносить по буквам","the new words"],["spill","spilt","spilt","проливать","the milk"],["spin","spun","spun","крутить","the wheel"],["split","split","split","разделять","the sandwich in half"],["spread","spread","spread","намазывать","butter on the toast"],["spring","sprang","sprung","вскакивать","out of bed"],["sting","stung","stung","жалить","a camper"],["strike","struck","struck","ударять (с силой)","the drum"],["sweep","swept","swept","подметать","the kitchen floor"],["swing","swung","swung","раскачивать","the rope"]];
+const B1_CLOZE_STORIES_ = [
+  [
+    "A library surprise",
+    "On Saturday, Nina went to the library to [return|invite|lend|carry] a book she had borrowed. The librarian asked her to speak [quietly|nearly|suddenly|heavily] because people were studying. Nina noticed a poster [about|against|through|beside] a free workshop. She wanted to join, [but|unless|since|while] she had promised to help at home. The librarian said there was [another|any|each|either] session on Sunday. Nina wrote the date [down|away|off|up] so she would remember it. She signed up as [soon|much|long|far] as she got home. The workshop turned [out|on|by|off] to be about making comics."
+  ],
+  [
+    "A rainy match",
+    "Our team arrived at the park [before|among|towards|inside] the match began. Dark clouds were already moving [across|below|without|during] the sky. We carried the balls inside to keep them [dry|late|empty|polite]. It rained for half an hour, [so|unless|or|while] the coach moved the match indoors. At first we found it hard to get [used|use|using|uses] to the smaller court. Our captain told us to focus [on|by|for|between] each point. We lost the first game, but we did not give [up|across|away|back]. In the end, we won by a single [point|corner|seat|ticket]."
+  ],
+  [
+    "The missing lunch",
+    "When Leo opened his bag, he realised he had left his lunch [at|from|into|about] home. His friend Ava offered to [share|borrow|spend|charge] her sandwich with him. Leo thanked her and said he would bring something extra the [following|ordinary|opposite|former] day. In the afternoon, the class discussed how much food people throw [away|after|across|along]. Their teacher asked them to think of ways to [reduce|order|raise|avoid] food waste. Leo suggested checking the fridge [before|although|unless|despite] going shopping. Ava added that leftovers can be [used|use|uses|using] in another meal. They wrote both ideas [on|since|past|except] a poster."
+  ],
+  [
+    "A class podcast",
+    "Maya and Tom decided to [record|repair|collect|describe] a podcast for their English class. They wanted to interview someone [who|which|where|whose] had an unusual hobby. Maya's uncle agreed to talk [about|inside|during|among] how he made wooden toys. Before the interview, they made a [list|pair|piece|line] of questions. At first Tom spoke too fast, [so|although|unless|while] Maya asked him to slow down. They listened to the recording [to|for|by|with] check the sound. One answer was too quiet to [hear|look|prefer|follow] clearly, so they recorded it again. The class liked the podcast and asked [for|until|over|by] a second episode."
+  ],
+  [
+    "The bike repair",
+    "Sofia's bike made a strange noise on her way [to|with|by|since] school. She stopped near a shop and asked [whether|unless|despite|until] someone could look at it. The mechanic noticed that the front wheel was [loose|patient|available|narrow]. He fixed it while Sofia [waited|missed|spent|stood] for her dad to arrive. He advised her to check the bike [regularly|luckily|quietly|exactly], even when it seemed fine. Sofia wanted to thank him [for|with|by|from] his help. She wrote a short review when she got [home|outside|upstairs|abroad] after school. Her dad showed her how to [check|guess|change|remember] the tire pressure with a gauge."
+  ],
+  [
+    "A school garden",
+    "The garden behind the school had been empty [for|since|until|from] years. A group of students decided to plant vegetables [there|their|they|them]. First, they removed the rubbish and [prepared|offered|followed|borrowed] the soil for planting. One student brought gloves so that [everyone|anything|nothing|everywhere] could help. They chose beans because they are [easy|late|loud|weak] to grow. During the holidays, the students took [turns|choices|parts|steps] watering the plants. When the beans were ready, the class used [them|it|their|its] to make soup. The head teacher was proud [of|to|during|except] their work."
+  ],
+  [
+    "An unexpected visitor",
+    "While we were having breakfast, my sister noticed a small bird [outside|through|across|during] the kitchen window. It was sitting on the ground and could [hardly|nearly|usually|already] move. Mum asked us to keep the cat [inside|between|toward|during] the house so it couldn't reach the bird. We called a wildlife centre [for|of|past|since] advice. They said to watch the bird from a [distance|second|chance|promise]. A few minutes later, it began [to|for|with|about] hop. It soon flew onto a branch and then [away|under|along|across] into the sky. We were glad we hadn't [tried|trying|tries|try] to pick it up."
+  ],
+  [
+    "The map challenge",
+    "On our school trip, the guide gave each team a map and a [set|slice|drop|cup] of clues. We had to find five places [within|among|toward|beside] an hour. At first we went in the wrong [direction|invitation|decision|condition]. Omar asked us to look [at|about|since|by] the map again. We noticed a bridge that wasn't [shown|show|showing|shows] in the first photo. After crossing it, we solved the next clue much [more|most|many|such] quickly. We found the last place with two minutes [left|gone|past|taken]. Although we didn't win, we were pleased [with|to|by|on] how we worked together."
+  ],
+  [
+    "The bake sale",
+    "A group of students organised a bake sale to [raise|rise|grow|save] money for the school library. Emma made a list of [ingredients|instructions|instruments|interviews] she needed for the cake. She checked the cupboard [before|despite|unless|across] buying anything. By Friday evening, she [had|has|was|did] baked two cakes and a tray of cookies. The cookies sold [out|away|off|up] in less than ten minutes. A teacher offered to [count|weigh|borrow|return] the money at the end. The students collected [enough|many|several|plenty] money to buy six new books. They let younger pupils vote [on|by|over|since] which books to choose."
+  ],
+  [
+    "A game without screens",
+    "One evening the power went [out|by|along|through] during a storm. Instead [of|to|at|with] using their phones, two cousins made up a game. The rules were simple [enough|as|well|a lot] for their little brother to learn. Players had to [describe|invent|choose|repeat] an object without saying its name. Everyone laughed when Max confused a spoon [with|from|over|by] a key. The lights came back on [while|until|unless|despite] they were still playing. They decided to [finish|finished|finishing|finishes] the game before turning on the TV. The next day, they wrote the rules [down|off|away|back] so they could play again."
+  ]
+];
+const COMPARISON_ADJECTIVES_ = [["tall","taller","tallest","высокий"],["short","shorter","shortest","короткий"],["fast","faster","fastest","быстрый"],["slow","slower","slowest","медленный"],["long","longer","longest","длинный"],["wide","wider","widest","широкий"],["large","larger","largest","крупный"],["small","smaller","smallest","маленький"],["big","bigger","biggest","большой"],["hot","hotter","hottest","жаркий"],["cold","colder","coldest","холодный"],["heavy","heavier","heaviest","тяжёлый"],["easy","easier","easiest","лёгкий"],["busy","busier","busiest","занятой"],["friendly","friendlier","friendliest","дружелюбный"],["noisy","noisier","noisiest","шумный"],["happy","happier","happiest","счастливый"],["safe","safer","safest","безопасный"],["modern","more modern","most modern","современный"],["useful","more useful","most useful","полезный"],["exciting","more exciting","most exciting","увлекательный"],["comfortable","more comfortable","most comfortable","удобный"],["expensive","more expensive","most expensive","дорогой"],["difficult","more difficult","most difficult","сложный"],["good","better","best","хороший"],["bad","worse","worst","плохой"],["interesting","more interesting","most interesting","интересный"],["important","more important","most important","важный"],["careful","more careful","most careful","внимательный"],["popular","more popular","most popular","популярный"]];
+
+function buildSkills125Questions_(setNumber, round) {
+  const offset = setNumber - 116;
+  const seed = offset + round;
+  const questions = [];
+  function add(type, prompt, answer, wrong, explanation) {
+    const options = wrong.slice();
+    const correctIndex = (seed + questions.length) % 4;
+    options.splice(correctIndex, 0, answer);
+    questions.push(q_(type, prompt, ...options, correctIndex, explanation));
+  }
+  const triplet = verb => verb.slice(0,3).join(' → ');
+  const getVerb = index => IRREGULAR_VERBS_[index % IRREGULAR_VERBS_.length];
+  const base = offset * 6 + round * 7;
+
+  for (let i = 0; i < 6; i++) {
+    const index = base + i;
+    const verb = getVerb(index);
+    const explanation = triplet(verb)+' — '+verb[3]+'.';
+    const alternatives = [13,29,53].map(step => getVerb(index+step));
+    if ((seed + i) % 2 === 0) {
+      add('Irregular verbs · EN → RU', 'Переведи: '+triplet(verb), verb[3],
+        alternatives.map(other => other[3]), explanation);
+    } else {
+      add('Irregular verbs · RU → EN', 'Выбери V1 → V2 → V3 для «'+verb[3]+'».',
+        triplet(verb), alternatives.map(triplet), explanation);
+    }
+  }
+
+  for (let i = 0; i < 6; i++) {
+    const verb = getVerb(base + 60 + i);
+    const [v1,v2,v3,translation,phrase] = verb;
+    const tenseIndex = (seed+i)%3;
+    const tense = ['Present Perfect','Past Perfect','Future Perfect'][tenseIndex];
+    const subjectByVerb = {freeze:'The lake', cost:'The ticket', shine:'The sun',
+      rise:'The sun', sink:'The boat', blow:'The wind',
+      arise:'A problem', burst:'The balloon', sting:'The bee'};
+    const subject = subjectByVerb[v1] || ['Alex','Jamie','Chris','Sam','Taylor'][seed%5];
+    const patterns = [
+      subject+' has already ___ '+phrase+'.',
+      'By the time I called, '+subject.replace(/^The /, 'the ')+' had already ___ '+phrase+'.',
+      'By this time tomorrow, '+subject.replace(/^The /, 'the ')+' will have ___ '+phrase+'.'
+    ];
+    const prompt = patterns[tenseIndex];
+    const past = v2.split('/')[0];
+    const participle = v3.split('/')[0];
+    const wrong = [...new Set([v1,past,v1+'ing',v1.endsWith('e')?v1+'d':v1+'ed',v1+'s'])]
+      .filter(option => option !== participle).slice(0,3);
+    add('Perfect · '+tense, 'Вставь форму ('+v1+'): '+prompt, participle, wrong,
+      tense+' использует V3 после '+['has','had','will have'][tenseIndex]+'. '+triplet(verb)+' — '+translation+'.');
+  }
+
+  const [title, story] = B1_CLOZE_STORIES_[seed % B1_CLOZE_STORIES_.length];
+  const gaps = [...story.matchAll(/\[([^\]]+)\]/g)].map(match => match[1].split('|'));
+  let gapNumber = 0;
+  const passage = story.replace(/\[([^\]]+)\]/g, () => '['+(++gapNumber)+']');
+  gaps.forEach(([answer,...wrong], i) => {
+    const number = i+1;
+    add('Reading B1 · Gap '+number, title+' — выбери слово для пропуска ['+number+']. '+passage,
+      answer, wrong, 'Пропуск ['+number+']: '+answer+'.');
+  });
+
+  for (let i = 0; i < 5; i++) {
+    const [adjective, comparative, superlative, translation] =
+      COMPARISON_ADJECTIVES_[(offset*5+round*7+i)%COMPARISON_ADJECTIVES_.length];
+    const useComparative = (seed+i)%2 === 0;
+    const target = useComparative ? comparative : superlative;
+    const distorted = useComparative ? 'more '+comparative : 'most '+superlative;
+    const phrase = useComparative ? 'This one is ___ than the other one.'
+      : 'Of the three, this one is the ___.';
+    add('Comparison · '+(useComparative?'Comparative':'Superlative'),
+      'Прилагательное '+adjective+' ('+translation+'). '+phrase,
+      target, [adjective,useComparative?superlative:comparative,distorted],
+      adjective+' → '+comparative+' → '+superlative+'.');
+  }
+  return questions;
+}
+for (let n = 116; n <= 125; n++) {
+  TEST_SETS.push({title:'English B1 · Irregular Verbs, Reading & Comparisons · '+(n-115)+'/10',questions:[]});
+}
+
 function buildSetQuestions_(setNumber) {
+ if(setNumber>=116)return buildSkills125Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=106)return buildMixed115Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=96)return buildMixed105Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=86)return buildMixed95Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
@@ -1871,7 +1998,19 @@ function unlockSet106IfCompleted_(sheet) {
   if (completed) props.setProperty(PROGRESS_KEY, '105');
 }
 
+// The parent requested starting the new block without completing set 115.
+function advanceToSkillsBlock_(props) {
+  if (props.getProperty(PROGRESS_KEY) === '114') props.setProperty(PROGRESS_KEY, '115');
+}
+
 function currentSetPayload_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(PROGRESS_KEY) === '114') {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try { advanceToSkillsBlock_(props); }
+    finally { lock.releaseLock(); }
+  }
   if (PropertiesService.getScriptProperties().getProperty(PROGRESS_KEY) === '104') {
     const lock = LockService.getScriptLock();
     lock.waitLock(15000);
@@ -1992,6 +2131,7 @@ function verifyAndSave_(data) {
     const sheet = getOrCreateSheet_();
     const epoch = rewardEpoch_();
     unlockSet106IfCompleted_(sheet);
+    advanceToSkillsBlock_(PropertiesService.getScriptProperties());
     const rewardBefore = rewardStatusFromSheet_(sheet, epoch);
     const lastRow = sheet.getLastRow();
 

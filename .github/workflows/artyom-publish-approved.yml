@@ -81,7 +81,7 @@ jobs:
           # These immutable blobs were pinned in the previous approved release request,
           # and verified when that release was deployed.
           # Allow one Google serialization whitespace byte, no other differences.
-          BASELINE_CODE_BLOB=d3986d1fad94eeb33deb1e0dd5a01068683dfc5e
+          BASELINE_CODE_BLOB=489471014e15fb2b9aa0f2b6802c897c17113bd0
           BASELINE_DASHBOARD_BLOB=74ce21a3c57f2c06c3083c7b470b5afb51b6ae7e
           git cat-file -e "$BASELINE_CODE_BLOB"
           git cat-file -e "$BASELINE_DASHBOARD_BLOB"
@@ -145,15 +145,15 @@ jobs:
           if not data.get('ok'):
               raise RuntimeError('Live API reported: ' + str(data.get('error','unknown')))
           qs = data.get('questions',[])
-          if not 106 <= int(data.get('setNumber', 0)) <= int(data.get('totalSets', 0)):
-              raise RuntimeError('New block did not open after set 105.')
+          if not 116 <= int(data.get('setNumber', 0)) <= int(data.get('totalSets', 0)):
+              raise RuntimeError('New block did not open after skipping set 115.')
           if len(qs) != 25 or len({q.get('prompt') for q in qs}) != len(qs) or len({q.get('id') for q in qs}) != len(qs):
               raise RuntimeError('Invalid/duplicate questions in live server.')
           if any('correctIndex' in q or 'explanation' in q for q in qs):
               raise RuntimeError('Answer key exposed in live API.')
-          if data.get('totalSets') != 115:
-              raise RuntimeError('Expected 115 sets.')
-          expected = [('Used to',10),('Phrasal verbs',5),('Voice',5),('Tenses',5)]
+          if data.get('totalSets') != 125:
+              raise RuntimeError('Expected 125 sets.')
+          expected = [('Irregular verbs',6),('Perfect',6),('Reading B1',8),('Comparison',5)]
           if any(sum(q.get('type','').startswith(topic) for q in qs) != count for topic, count in expected):
               raise RuntimeError('Unexpected mix in the live test.')
           print('Active test: %s of %s, %s questions.' % (data.get('setNumber'),data.get('totalSets'),len(qs)))
