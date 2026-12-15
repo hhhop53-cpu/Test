@@ -1,0 +1,194 @@
+name: Dasha vocabulary revision 91–100
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dasha-publish-verbs-100.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dasha-google-apps-script-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clasp
+        run: npm install --global @google/clasp
+      - name: Check and publish Dasha revision and scoring
+        env:
+          CLASP_CREDENTIALS_JSON: ${{ secrets.CLASP_CREDENTIALS_JSON }}
+          SCRIPT_ID: 18qsGmeecVOv6LzvPfLBjZfYGAJdiKgUksYJGyjdFVsrLWBu2cNN16Fpq
+          DEPLOYMENT_ID: AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw
+        run: |
+          set -euo pipefail
+          test -n "$CLASP_CREDENTIALS_JSON"
+          printf '%s' "$CLASP_CREDENTIALS_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+          trap 'rm -f "$HOME/.clasprc.json"' EXIT
+          stage="$RUNNER_TEMP/dasha-revision-stage"
+          mkdir -p "$stage"
+          printf '{"scriptId":"%s"}\n' "$SCRIPT_ID" > "$stage/.clasp.json"
+          cd "$stage"
+          clasp pull
+          clasp list-deployments | grep -F "$DEPLOYMENT_ID" >/dev/null
+
+          node - <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const path = 'Код.js';
+          let source = fs.readFileSync(path, 'utf8');
+          function replaceOnce(oldText, newText) {
+            assert.equal(source.split(oldText).length, 2, 'Unexpected Dasha source near '+oldText);
+            source = source.replace(oldText, () => newText);
+          }
+          if (!source.includes('const DASHA_LEVELS = 100;')) {
+            replaceOnce('const DASHA_LEVELS = 90;', [
+              'const DASHA_LEVELS = 100;',
+              'function dashaRewardForLevel_(level) {return level>=91?80:DASHA_REWARD;}',
+              'function dashaPenaltyForLevel_(level) {return level>=91?10:level>=71?40:DASHA_PENALTY;}'
+            ].join('\n'));
+            replaceOnce('Number(r[9])===DASHA_REWARD',
+              'Number(r[9])===dashaRewardForLevel_(Number(r[2]))');
+            replaceOnce("type:'earn',amount:DASHA_REWARD", "type:'earn',amount:Number(r[9])");
+            replaceOnce('awarded[level]=true;', 'awarded[level]=Number(r[9]);');
+            replaceOnce('Object.keys(awarded).length*DASHA_REWARD',
+              'Object.values(awarded).reduce((sum,amount)=>sum+amount,0)');
+            replaceOnce('?DASHA_REWARD:0,duration=', '?dashaRewardForLevel_(level):0,duration=');
+            replaceOnce('const pointsPenalty=passed?0:(level>=71?40:DASHA_PENALTY);',
+              'const pointsPenalty=passed?0:dashaPenaltyForLevel_(level);');
+            replaceOnce('(Number(detail.pointsPenalty)===30 || Number(detail.pointsPenalty)===40)',
+              '(Number(r[2])>=91 ? Number(detail.pointsPenalty)===10 : (Number(detail.pointsPenalty)===30 || Number(detail.pointsPenalty)===40))');
+            replaceOnce('rewardPerLevel:DASHA_REWARD',
+              'rewardPerLevel:dashaRewardForLevel_(level),penaltyPerAttempt:dashaPenaltyForLevel_(level)');
+            const returnLevel = '  return Math.max(1, Math.min(DASHA_LEVELS, Math.floor(number) || 1));';
+            replaceOnce(returnLevel, [
+              '  if (number === 90) {',
+              '    const sheet = dashaSheet_(), last = sheet.getLastRow();',
+              '    const completed = last > 1 && sheet.getRange(2, 3, last - 1, 7).getValues().some(r => {',
+              '      if (Number(r[0])!==90 || Number(r[2])!==20 || Number(r[3])!==20) return false;',
+              '      try { return JSON.parse(String(r[6])).verified === true; } catch (ignore) { return false; }',
+              '    });',
+              '    if (completed) {',
+              "      if (props.getProperty(DASHA_PROGRESS)==='90') props.setProperty(DASHA_PROGRESS,'91');",
+              '      number=Number(props.getProperty(DASHA_PROGRESS));',
+              '    }',
+              '  }',
+              returnLevel
+            ].join('\n'));
+            source += [
+              '',
+              '// Revisit the same vocabulary with different practice variants.',
+              'for (let i=90; i<100; i++) {',
+              '  Object.defineProperty(DASHA_BANK, i, {get:function() {',
+              '    const variants=DASHA_REVISION_VARIANTS[(i-90+3)%10];',
+              '    const round=(dashaVerbRound_(i+1)+2)%variants.length;',
+              '    const shift=(i-89+round)%variants[round].length;',
+              '    return variants[round].slice(shift).concat(variants[round].slice(0,shift));',
+              '  }});',
+              '}',
+              ''
+            ].join('\n');
+          }
+
+          const rows = [];
+          const messages = [];
+          const properties = new Map([['DASHA_CURRENT_LEVEL','90']]);
+          const sheet = {
+            getLastRow: () => rows.length + 1,
+            getRange: (r,c,n,w) => ({getValues: () => rows.slice(r-2,r-2+n).map(row => row.slice(c-1,c-1+w))}),
+            appendRow: row => rows.push(row)
+          };
+          const context = vm.createContext({
+            sheet, messages,
+            LockService: {getScriptLock: () => ({waitLock(){},releaseLock(){}})},
+            PropertiesService: {getScriptProperties: () => ({
+              getProperty: key => properties.get(key),
+              setProperty: (key,value) => properties.set(key,String(value))
+            })}
+          });
+          const run = script => vm.runInContext(script,context);
+          run(source);
+          run([
+            'dashaSheet_ = () => sheet;',
+            'dashaEpoch_ = () => "test-epoch";',
+            'readDashaRewardJournal_ = () => [];',
+            'dashaTelegram_ = text => messages.push(text);'
+          ].join('\n'));
+          assert.equal(run('DASHA_BANK.length'),100);
+          assert.equal(run('dashaLevel_()'),90);
+          assert.deepEqual(Array.from(run('Array.from({length:10},(_,i)=>DASHA_BANK[90+i].length)')),Array(10).fill(20));
+          assert.equal(run('new Set(Array.from({length:10},(_,i)=>JSON.stringify(DASHA_BANK[90+i]))).size'),10);
+          const oldTerms = new Set(run('DASHA_REVISION_VARIANTS.flat(2).map(q=>q[3])'));
+          assert(run('Array.from({length:10},(_,i)=>DASHA_BANK[90+i]).flat().map(q=>q[3])').every(term=>oldTerms.has(term)));
+
+          function submit(level, failures) {
+            const bank=run('DASHA_BANK['+(level-1)+']');
+            context.payload={
+              level,attemptId:'revision_attempt_'+rows.length,durationSeconds:30,
+              variant:JSON.stringify(bank.map(q=>q[0])),
+              answers:bank.map((q,i)=>({questionId:'q'+(i+1),selectedIndex:i<failures?(q[2]+1)%q[1].length:q[2]}))
+            };
+            const result=run('dashaSubmit_(payload)');
+            assert.equal(result.ok,true);
+            assert.equal(result.score,20-failures);
+            const count=rows.length;
+            assert.equal(run('dashaSubmit_(payload).duplicate'),true);
+            assert.equal(rows.length,count);
+            return result;
+          }
+          rows.push([new Date(),'Даша',90,'Уровень 90',20,20,30,'historical_pass',
+            JSON.stringify({verified:true}),60,'test-epoch']);
+          rows.push([new Date(),'Даша',89,'Уровень 89',19,20,30,'historical_fail',
+            JSON.stringify({verified:true,penaltyApplied:true,pointsPenalty:40}),0,'test-epoch']);
+          assert.equal(run('dashaLevel_()'),91);
+          assert.equal(run('dashaStatus_(sheet).signedBalance'),20);
+          const firstVariant = run('JSON.stringify(DASHA_BANK[90])');
+          assert.equal(submit(91,1).pointsPenalty,10);
+          assert.notEqual(run('JSON.stringify(DASHA_BANK[90])'),firstVariant);
+          assert.equal(submit(91,4).pointsPenalty,10);
+          assert.equal(submit(91,0).pointsAwarded,80);
+          assert.equal(run('dashaLevel_()'),92);
+          assert.equal(run('dashaStatus_(sheet).earned'),140);
+          assert.equal(run('dashaStatus_(sheet).spent'),60);
+          assert.equal(run('dashaStatus_(sheet).signedBalance'),80);
+          assert(messages.at(-1).includes('Начислено: +80 баллов'));
+          assert(messages[0].includes('Штраф: −10 баллов'));
+          properties.set('DASHA_CURRENT_LEVEL','100');
+          assert.equal(submit(100,0).topicCompleted,true);
+          assert.equal(submit(100,0).pointsAwarded,0);
+          fs.writeFileSync(path,source);
+          console.log('Verified 10 revision tests, old and new points, retries, and progression.');
+          JS
+          node --check 'Код.js'
+          clasp push --force
+          clasp create-deployment --deploymentId "$DEPLOYMENT_ID" --description "Dasha revision 91–100: +80 perfect, −10 per failed attempt"
+          clasp list-deployments | grep -F "$DEPLOYMENT_ID" >/dev/null
+
+      - name: Verify live quiz endpoint
+        env:
+          DEPLOYMENT_ID: AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.error, urllib.request
+          url = ('https://script.google.com/macros/s/' + os.environ['DEPLOYMENT_ID']
+                 + '/exec?action=getTest&callback=verifyDasha&v=')
+          for attempt in range(5):
+              try:
+                  with urllib.request.urlopen(url + str(time.time()), timeout=25) as response:
+                      body = response.read().decode()
+                  result = json.loads(body[body.index('(')+1:body.rindex(')')])
+                  if (result.get('ok') and result.get('totalLevels') == 100
+                      and 91 <= result.get('level', 0) <= 100 and len(result.get('questions', [])) == 20
+                      and result.get('rewardPerLevel') == 80 and result.get('penaltyPerAttempt') == 10):
+                      print('Active Dasha test %s of 100: 20 questions, +80 / -10.' % result['level'])
+                      break
+              except (OSError, ValueError):
+                  pass
+              if attempt < 4:
+                  time.sleep(8)
+          else:
+              raise RuntimeError('Live quiz endpoint verification failed.')
+          PY
