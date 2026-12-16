@@ -1,0 +1,212 @@
+name: Dasha noun and verb practice 101–110
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dasha-publish-phrases-110.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dasha-google-apps-script-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clasp
+        run: npm install --global @google/clasp
+      - name: Check and publish Dasha noun and verb practice
+        env:
+          CLASP_CREDENTIALS_JSON: ${{ secrets.CLASP_CREDENTIALS_JSON }}
+          SCRIPT_ID: 18qsGmeecVOv6LzvPfLBjZfYGAJdiKgUksYJGyjdFVsrLWBu2cNN16Fpq
+          DEPLOYMENT_ID: AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw
+        run: |
+          set -euo pipefail
+          test -n "$CLASP_CREDENTIALS_JSON"
+          printf '%s' "$CLASP_CREDENTIALS_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+          trap 'rm -f "$HOME/.clasprc.json"' EXIT
+          stage="$RUNNER_TEMP/dasha-phrases-stage"
+          mkdir -p "$stage"
+          printf '{"scriptId":"%s"}\n' "$SCRIPT_ID" > "$stage/.clasp.json"
+          cd "$stage"
+          clasp pull
+          clasp list-deployments | grep -F "$DEPLOYMENT_ID" >/dev/null
+
+          node - <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const path = 'Код.js';
+          const folder = process.env.GITHUB_WORKSPACE + '/apps-script/dasha/';
+          const read = name => JSON.parse(fs.readFileSync(folder + name + '.json', 'utf8'));
+          const phrases = read('phrases-101-110');
+          const nouns = read('vocabulary-61-70').words.map(word => word.english);
+          const verbs = read('verbs-81-90').words.map(word => word.english);
+          assert.equal(phrases.length, 100);
+          assert.equal(new Set(phrases.map(phrase => phrase[2])).size, 100);
+          assert.equal(new Set(phrases.map(phrase => phrase[3])).size, 100);
+          assert.deepEqual([...new Set(phrases.map(phrase => phrase[0]))].sort(), nouns.sort());
+          assert.deepEqual([...new Set(phrases.map(phrase => phrase[1]))].sort(), verbs.sort());
+
+          let source = fs.readFileSync(path, 'utf8');
+          function replaceOnce(oldText, newText) {
+            assert.equal(source.split(oldText).length, 2, 'Unexpected Dasha source near '+oldText);
+            source = source.replace(oldText, () => newText);
+          }
+          if (!source.includes('const DASHA_LEVELS = 110;')) {
+            replaceOnce('const DASHA_LEVELS = 100;', 'const DASHA_LEVELS = 110;');
+            replaceOnce('if(level>=71 && data.variant!==JSON.stringify(DASHA_BANK[level-1].map(q=>q[0])))',
+              'const bank=DASHA_BANK[level-1];if(level>=71 && data.variant!==JSON.stringify(bank.map(q=>q[0])))');
+            replaceOnce('const q=DASHA_BANK[level-1][n-1],correct=', 'const q=bank[n-1],correct=');
+            const returnLevel = '  return Math.max(1, Math.min(DASHA_LEVELS, Math.floor(number) || 1));';
+            replaceOnce(returnLevel, [
+              '  if (number === 100) {',
+              '    const sheet = dashaSheet_(), last = sheet.getLastRow();',
+              '    const completed = last > 1 && sheet.getRange(2, 3, last - 1, 7).getValues().some(r => {',
+              '      if (Number(r[0])!==100 || Number(r[2])!==20 || Number(r[3])!==20) return false;',
+              '      try { return JSON.parse(String(r[6])).verified === true; } catch (ignore) { return false; }',
+              '    });',
+              '    if (completed) {',
+              "      if (props.getProperty(DASHA_PROGRESS)==='100') props.setProperty(DASHA_PROGRESS,'101');",
+              '      number=Number(props.getProperty(DASHA_PROGRESS));',
+              '    }',
+              '  }',
+              returnLevel
+            ].join('\n'));
+            source += '\nconst DASHA_PHRASES_ = '+JSON.stringify(phrases)+';\n';
+            source += [
+              'function dashaPhraseQuestions_(level, round) {',
+              '  const start = ((level - 101) * 10 + round * 20) % DASHA_PHRASES_.length;',
+              '  const questions = [];',
+              '  const indices = Array.from({length:10}, (_,i) => (start+i)%100);',
+              '  const reverse = indices.map(index => (index+50)%100);',
+              '  const selected = new Set(indices.concat(reverse));',
+              '  const ignored = new Set(["i","my","the","a","an","on","by","to","in","with","for","we"]);',
+              '  function words(phrase) {return phrase[2].toLowerCase().match(/[a-z]+/g).filter(word => !ignored.has(word));}',
+              '  function question(index, toEnglish) {',
+              '    const phrase = DASHA_PHRASES_[index];',
+              '    const targetWords = new Set(words(phrase));',
+              '    const column = toEnglish ? 2 : 3;',
+              '    const candidates = DASHA_PHRASES_.map((other, otherIndex) => ({other,otherIndex,',
+              '      similarity: (phrase[0]===other[0]?4:0) + (phrase[1]===other[1]?3:0) +',
+              '        words(other).filter(word => targetWords.has(word)).length',
+              '    })).filter(entry => !selected.has(entry.otherIndex)).sort((a,b) =>',
+              '      b.similarity-a.similarity || ((a.otherIndex+round*7+index)%100)-((b.otherIndex+round*7+index)%100));',
+              '    const options = candidates.slice(0,2).map(entry => entry.other[column]);',
+              '    const answerIndex = (index+round+level+Number(toEnglish))%3;',
+              '    options.splice(answerIndex,0,phrase[column]);',
+              '    const prompt = toEnglish ? "Переведи на английский: "+phrase[3] : "Переведи на русский: "+phrase[2];',
+              '    questions.push([prompt,options,answerIndex,phrase[2]+" — "+phrase[3]]);',
+              '  }',
+              '  indices.forEach((index,i) => {question(index,true); question(reverse[i],false);});',
+              '  return questions;',
+              '}',
+              'for (let index=100; index<110; index++) {',
+              '  Object.defineProperty(DASHA_BANK,index,{get:function() {',
+              '    return dashaPhraseQuestions_(index+1,dashaVerbRound_(index+1));',
+              '  }});',
+              '}',
+              ''
+            ].join('\n');
+          }
+
+          const rows = [];
+          const messages = [];
+          const properties = new Map([['DASHA_CURRENT_LEVEL','100']]);
+          const sheet = {
+            getLastRow: () => rows.length + 1,
+            getRange: (r,c,n,w) => ({getValues: () => rows.slice(r-2,r-2+n).map(row => row.slice(c-1,c-1+w))}),
+            appendRow: row => rows.push(row)
+          };
+          const context = vm.createContext({
+            sheet, messages,
+            LockService: { getScriptLock: () => ({waitLock(){},releaseLock(){}})},
+            PropertiesService: { getScriptProperties: () => ({
+              getProperty: key => properties.get(key),
+              setProperty: (key,value) => properties.set(key,String(value))
+            })}
+          });
+          const run = script => vm.runInContext(script,context);
+          run(source);
+          run('dashaSheet_=()=>sheet; dashaEpoch_=()=>"test-epoch"; readDashaRewardJournal_=()=>[]; dashaTelegram_=text=>messages.push(text);');
+          assert.equal(run('DASHA_BANK.length'),110);
+          assert.equal(run('dashaLevel_()'),100);
+          const coverage = [new Set(),new Set()];
+          for(let level=101;level<=110;level++){
+            for(let round=0;round<10;round++){
+              const questions=run('dashaPhraseQuestions_('+level+','+round+')');
+              const next=run('dashaPhraseQuestions_('+level+','+(round+1)+')');
+              const targets=new Set(next.map(q=>q[3]));
+              assert.equal(questions.length,20);
+              assert.equal(new Set(questions.map(q=>q[3])).size,20);
+              assert(questions.every(q=>q[1].length===3 && new Set(q[1]).size===3 && !targets.has(q[3])));
+              assert.equal(questions.filter(q=>q[0].startsWith('Переведи на английский:')).length,10);
+              assert.equal(questions.filter(q=>q[0].startsWith('Переведи на русский:')).length,10);
+              if(round===0)questions.forEach((q,i)=>coverage[i%2].add(q[3]));
+            }
+          }
+          assert(coverage.every(set=>set.size===100));
+
+          rows.push([new Date(),'Даша',100,'Уровень 100',20,20,30,'historical_pass',
+            JSON.stringify({verified:true}),80,'test-epoch']);
+          assert.equal(run('dashaLevel_()'),101);
+          assert.equal(run('dashaStatus_(sheet).signedBalance'),80);
+          function submit(level, failures) {
+            const bank=run('DASHA_BANK['+(level-1)+']');
+            context.payload={level,attemptId:'phrase_attempt_'+rows.length,durationSeconds:30,
+              variant:JSON.stringify(bank.map(q=>q[0])),
+              answers:bank.map((q,i)=>({questionId:'q'+(i+1),selectedIndex:i<failures?(q[2]+1)%q[1].length:q[2]}))};
+            const result=run('dashaSubmit_(payload)');
+            assert.equal(result.ok,true);
+            assert.equal(result.score,20-failures);
+            const count=rows.length;
+            assert.equal(run('dashaSubmit_(payload).duplicate'),true);
+            assert.equal(rows.length,count);
+            return result;
+          }
+          assert.equal(submit(101,3).pointsPenalty,10);
+          assert.equal(run('dashaLevel_()'),101);
+          assert.equal(submit(101,0).pointsAwarded,80);
+          assert.equal(run('dashaLevel_()'),102);
+          assert.equal(run('dashaStatus_(sheet).signedBalance'),150);
+          assert(messages[0].includes('Штраф: −10 баллов'));
+          assert(messages[1].includes('Начислено: +80 баллов'));
+          properties.set('DASHA_CURRENT_LEVEL','110');
+          assert.equal(submit(110,0).topicCompleted,true);
+          fs.writeFileSync(path,source);
+          console.log('Verified ten bilingual tests, full vocabulary coverage, retries, and scoring.');
+          JS
+          node --check 'Код.js'
+          clasp push --force
+          clasp create-deployment --deploymentId "$DEPLOYMENT_ID" --description "Dasha noun and verb practice 101–110"
+          clasp list-deployments | grep -F "$DEPLOYMENT_ID" >/dev/null
+
+      - name: Verify live quiz endpoint
+        env:
+          DEPLOYMENT_ID: AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.error, urllib.request
+          url = ('https://script.google.com/macros/s/' + os.environ['DEPLOYMENT_ID']
+                 + '/exec?action=getTest&callback=verifyDasha&v=')
+          for attempt in range(5):
+              try:
+                  with urllib.request.urlopen(url + str(time.time()), timeout=25) as response:
+                      body = response.read().decode()
+                  result = json.loads(body[body.index('(')+1:body.rindex(')')])
+                  if (result.get('ok') and result.get('totalLevels') == 110
+                      and 101 <= result.get('level', 0) <= 110 and len(result.get('questions', [])) == 20
+                      and result.get('rewardPerLevel') == 80 and result.get('penaltyPerAttempt') == 10
+                      and sum(q['prompt'].startswith('Переведи на английский:') for q in result['questions']) == 10
+                      and sum(q['prompt'].startswith('Переведи на русский:') for q in result['questions']) == 10):
+                      print('Active Dasha test %s of 110: 20 questions, +80 / -10.' % result['level'])
+                      break
+              except (OSError, ValueError):
+                  pass
+              if attempt < 4:
+                  time.sleep(8)
+          else:
+              raise RuntimeError('Live quiz endpoint verification failed.')
+          PY
