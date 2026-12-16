@@ -98,7 +98,7 @@ const phrasalContext = {
 };
 vm.createContext(phrasalContext);
 vm.runInContext(source,phrasalContext,{timeout:5000});
-if(vm.runInContext('TEST_SETS.length===125 && TOTAL_SETS===125',phrasalContext)!==true)throw Error('Expected 125 complete sets');
+if(vm.runInContext('TEST_SETS.length===135 && TOTAL_SETS===135',phrasalContext)!==true)throw Error('Expected 135 complete sets');
 const phraseCoverage = new Set();
 const expectedWords = [
   'wake up','get up','turn on','look for','put on',
@@ -244,3 +244,21 @@ for(let n=116;n<=125;n++){
  }
 }
 if(skillsFirstRounds.size!==10)throw Error('Expected ten distinct skills tests');
+
+const conditionalFirstRounds = new Set();
+const conditionalTopics = ['Future in the Past','Zero Conditional','First Conditional','Second Conditional','Third Conditional'];
+for (let set=126;set<=135;set++) {
+  for (let round=0;round<30;round++) {
+    const qs=vm.runInContext('buildConditionals135Questions_('+set+','+round+')',phrasalContext);
+    if(qs.length!==25 || new Set(qs.map(q=>q.prompt)).size!==25 ||
+       qs.some(q=>q.options.length!==4 || new Set(q.options).size!==4 || !q.options[q.correctIndex]) ||
+       conditionalTopics.some(topic=>qs.filter(q=>q.type===topic).length!==5)) {
+      throw Error('Invalid conditional test '+set+' round '+round);
+    }
+    const signature=JSON.stringify(qs.map(q=>[q.prompt,q.options]));
+    if(round===0)conditionalFirstRounds.add(signature);
+    const next=vm.runInContext('buildConditionals135Questions_('+set+','+(round+1)+')',phrasalContext);
+    if(signature===JSON.stringify(next.map(q=>[q.prompt,q.options])))throw Error('Retry repeated test '+set);
+  }
+}
+if(conditionalFirstRounds.size!==10)throw Error('Expected ten distinct conditional tests');

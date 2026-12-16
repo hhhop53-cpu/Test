@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 125;
+const TOTAL_SETS = 135;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -1516,7 +1516,155 @@ for (let n = 116; n <= 125; n++) {
   TEST_SETS.push({title:'English B1 · Irregular Verbs, Reading & Comparisons · '+(n-115)+'/10',questions:[]});
 }
 
+
+const CONDITIONAL_PRACTICE_ = [
+  [
+    ['you','heat','heat','heated','heated','ice','it','melt','melts','melted','melted',''],
+    ['the printer','run out of','runs out of','ran out of','run out of','paper','it','stop','stops','stopped','stopped','printing'],
+    ['you','mix','mix','mixed','mixed','red and blue paint','you','get','get','got','got','purple'],
+    ['a phone','reach','reaches','reached','reached','0% battery','it','switch off','switches off','switched off','switched off',''],
+    ['people','exercise','exercise','exercised','exercised','in hot weather','they','sweat','sweat','sweated','sweated','more'],
+    ['you','add','add','added','added','sugar to tea','it','taste','tastes','tasted','tasted','sweeter'],
+    ['water','reach','reaches','reached','reached','100°C at sea level','it','boil','boils','boiled','boiled',''],
+    ['a plant','get','gets','got','got','too little light','it','grow','grows','grew','grown','more slowly'],
+    ['you','press','press','pressed','pressed','Ctrl and C on this keyboard','the computer','copy','copies','copied','copied','the selected text'],
+    ['an alarm','ring','rings','rang','rung','in our school','everyone','leave','leaves','left','left','the building'],
+    ['a dog','feel','feels','felt','felt','too hot','it','pant','pants','panted','panted','to cool down'],
+    ['you','put','put','put','put','butter in a hot pan','it','melt','melts','melted','melted','']
+  ],
+  [
+    ['it','rain','rains','rained','rained','tomorrow','we','play','play','played','played','indoors'],
+    ['the bus','arrive','arrives','arrived','arrived','on time this afternoon','we','get','get','got','got','to the match early'],
+    ['you','finish','finish','finished','finished','your homework tonight','I','help','help','helped','helped','you make a game level'],
+    ['our team','win','wins','won','won','on Saturday','we','celebrate','celebrate','celebrated','celebrated','after the match'],
+    ['Mia','bring','brings','brought','brought','her camera tomorrow','we','take','take','took','taken','a group photo'],
+    ['you','tell','tell','told','told','me your address today','I','send','send','sent','sent','the invitation tonight'],
+    ['the library','open','opens','opened','opened','at nine tomorrow','we','return','return','returned','returned','the books before class'],
+    ['everyone','agree','agrees','agreed','agreed','to the plan this evening','we','start','start','started','started','the project tomorrow'],
+    ['Ben','find','finds','found','found','his keys before lunch','he','ride','rides','rode','ridden','his bike to the park'],
+    ['you','see','see','saw','seen','Lena after school today','you','give','give','gave','given','her this note'],
+    ['our train','leave','leaves','left','left','at eight tomorrow','we','have','have','had','had','breakfast on the train'],
+    ['the weather','improve','improves','improved','improved','this afternoon','we','go','go','went','gone','for a walk']
+  ],
+  [
+    ['I','own','own','owned','owned','a robot','I','ask','ask','asked','asked','it to tidy my room'],
+    ['we','live','live','lived','lived','near the sea','we','swim','swim','swam','swum','every morning'],
+    ['Maya','know','knows','knew','known','how to fly a plane','she','visit','visits','visited','visited','different countries'],
+    ['I','have','have','had','had','a bigger desk','I','keep','keep','kept','kept','all my books in one place'],
+    ['you','find','find','found','found','a magic key','you','try','try','tried','tried','it on every door'],
+    ['Sam','speak','speaks','spoke','spoken','Japanese','he','read','reads','read','read','these comics'],
+    ['we','have','have','had','had','an extra hour every day','we','spend','spend','spent','spent','it outside'],
+    ['Nina','run','runs','ran','run','a bookshop','she','organise','organises','organised','organised','a reading club'],
+    ['I','know','know','knew','known','how to play the piano','I','join','join','joined','joined','the school band'],
+    ['the school','allow','allows','allowed','allowed','pets in class','Leo','bring','brings','brought','brought','his rabbit'],
+    ['we','grow','grow','grew','grown','our own apples','we','bake','bake','baked','baked','an apple pie every Sunday'],
+    ['Ella','have','has','had','had','a telescope','she','watch','watches','watched','watched','the Moon at night']
+  ],
+  [
+    ['we','leave','leave','left','left','earlier yesterday','we','catch','catch','caught','caught','the train'],
+    ['I','write','write','wrote','written','down the address yesterday','I','find','find','found','found','the house'],
+    ['Tom','bring','brings','brought','brought','his umbrella yesterday','he','stay','stays','stayed','stayed','dry'],
+    ['the players','drink','drink','drank','drunk','enough water before the match','they','feel','feel','felt','felt','better'],
+    ['Sofia','set','sets','set','set','her alarm last night','she','wake','wakes','woke','woken','up on time'],
+    ['we','read','read','read','read','the instructions before the game','we','know','know','knew','known','the rules'],
+    ['you','tell','tell','told','told','me about the sale last week','I','buy','buy','bought','bought','a ticket'],
+    ['Mia','pack','packs','packed','packed','a snack yesterday','she','have','has','had','had','something to eat on the bus'],
+    ['the coach','see','sees','saw','seen','the message before practice','he','change','changes','changed','changed','the time'],
+    ['I','take','take','took','taken','my camera on the trip','I','get','get','got','got','a photo of the waterfall'],
+    ['Ben','put','puts','put','put','his name on the notebook yesterday','I','give','give','gave','given','it back to him'],
+    ['they','check','check','checked','checked','the map before they left','they','reach','reach','reached','reached','the campsite earlier']
+  ]
+];
+
+const FUTURE_IN_PAST_SCENARIOS_ = [
+  ['Mia','call me','after practice'], ['Ben','bring his camera','the next day'],
+  ['Leo','finish the model','before dinner'], ['Nina','join the chess club','the following week'],
+  ['Ella','send the photos','that evening'], ['Tom','visit his grandparents','the following Sunday'],
+  ['Alex','repair the bike','after school'], ['Sam','try the new game','that night'],
+  ['Sofia','take the bus','the next morning'], ['Omar','start the project','the following Monday'],
+  ['Max','help with dinner','that evening'], ['Ava','organise a picnic','the following weekend'],
+  ['Jamie','bring the tickets','after lunch']
+];
+
+function buildConditionals135Questions_(setNumber, round) {
+  const offset = setNumber - 126;
+  const seed = offset + round;
+  const questions = [];
+  function add(type, prompt, answer, wrong, hint) {
+    const index = (questions.length + seed) % 4;
+    const options = wrong.slice();
+    options.splice(index, 0, answer);
+    questions.push(q_(type, prompt, ...options, index, hint));
+  }
+
+  for (let i=0; i<5; i++) {
+    const [name, action, when] = FUTURE_IN_PAST_SCENARIOS_[(offset*5 + round*7 + i)%FUTURE_IN_PAST_SCENARIOS_.length];
+    switch ((seed+i)%5) {
+      case 0:
+        add('Future in the Past','Передай обещание в косвенной речи: Yesterday '+name+
+          ' said, “I will '+action+'.” → '+name+' said that they ___ '+action+'.',
+          'would',['will','had','have'],'В косвенной речи после said: will → would + V1.');
+        break;
+      case 1:
+        add('Future in the Past','Передай отказ в косвенной речи: '+name+
+          ' said, “I won’t '+action+'.” → '+name+' said that they ___ '+action+'.',
+          'would not',['had not','have not','will not'],'При переносе в прошлое won’t становится wouldn’t (would not).');
+        break;
+      case 2:
+        add('Future in the Past','Передай прежний план: '+name+
+          ' said, “I am going to '+action+'.” → '+name+' said that they ___ '+action+'.',
+          'were going to',['are going to','had been','were used to'],'Для they в плане из прошлого: were going to + V1.');
+        break;
+      case 3:
+        add('Future in the Past','Вставь форму для будущего из точки в прошлом: I knew '+name+
+          ' ___ '+action+' '+when+'.',
+          'would',['had','has','will'],'После I knew будущее относительно прошлого передаёт would + V1.');
+        break;
+      case 4:
+        add('Future in the Past','Передай вопрос из прошлого: “Will '+name+' '+action+'?” → I wondered if '+
+          name+' ___ '+action+'.',
+          'would',['did','will','had'],'В косвенном вопросе: wondered if + подлежащее + would + V1.');
+        break;
+    }
+  }
+
+  const types = ['Zero Conditional','First Conditional','Second Conditional','Third Conditional'];
+  const hints = ['Общее правило: if + Present Simple, Present Simple.',
+    'Реальная возможность в будущем: if + Present Simple, will + V1.',
+    'Воображаемая ситуация: if + Past Simple, would + V1.',
+    'Нереальное условие в прошлом: if + had + V3, would have + V3.'];
+  const contexts = ['Общее правило. ', 'Реальная возможность. ',
+    'Представь ситуацию. ', 'Представь, что в прошлом всё вышло иначе. '];
+  for (let type=0; type<4; type++) {
+    const scenarios = CONDITIONAL_PRACTICE_[type];
+    for (let i=0; i<5; i++) {
+      const row = scenarios[(offset*5 + round*7 + i)%scenarios.length];
+      const [subject, base, present, past, participle, condition, resultSubject,
+        resultBase, resultPresent, resultPast, resultParticiple, resultTail] = row;
+      const conditionForms = [present, past, 'had '+participle, 'would '+base, 'will '+base];
+      const resultForms = [resultPresent, 'will '+resultBase, 'would '+resultBase,
+        'would have '+resultParticiple, 'had '+resultParticiple, resultPast];
+      const conditionAnswer = conditionForms[type<2?0:type-1];
+      const resultAnswer = resultForms[type];
+      const gapInCondition = (seed + type + i)%2 === 0;
+      const answer = gapInCondition ? conditionAnswer : resultAnswer;
+      const wrong = [...new Set(gapInCondition ? conditionForms : resultForms)]
+        .filter(form => form!==answer).slice(0,3);
+      let prompt = 'If '+subject+' '+(gapInCondition?'___':conditionAnswer)+' '+condition+
+        ', '+resultSubject+' '+(gapInCondition?resultAnswer:'___')+(resultTail?' '+resultTail:'')+'.';
+      prompt = contexts[type]+prompt;
+      add(types[type],prompt,answer,wrong,hints[type]);
+    }
+  }
+  return questions;
+}
+
+for (let n=126; n<=135; n++) {
+  TEST_SETS.push({title:'English B1 · Future in the Past & Conditionals · '+(n-125)+'/10',questions:[]});
+}
+
 function buildSetQuestions_(setNumber) {
+ if(setNumber>=126)return buildConditionals135Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=116)return buildSkills125Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=106)return buildMixed115Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=96)return buildMixed105Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
@@ -2003,13 +2151,28 @@ function advanceToSkillsBlock_(props) {
   if (props.getProperty(PROGRESS_KEY) === '114') props.setProperty(PROGRESS_KEY, '115');
 }
 
+const CONDITIONALS_BLOCK_STARTED_KEY_ = 'ARTYOM_CONDITIONALS_BLOCK_STARTED';
+
+function shouldStartConditionalsBlock_(props) {
+  const currentIndex = Number(props.getProperty(PROGRESS_KEY));
+  return currentIndex >= 115 && currentIndex <= 124 && !props.getProperty(CONDITIONALS_BLOCK_STARTED_KEY_);
+}
+
+function startConditionalsBlock_(props) {
+  if (!shouldStartConditionalsBlock_(props)) return;
+  props.setProperty(PROGRESS_KEY, '125');
+  props.setProperty(CONDITIONALS_BLOCK_STARTED_KEY_, '1');
+}
+
 function currentSetPayload_() {
   const props = PropertiesService.getScriptProperties();
-  if (props.getProperty(PROGRESS_KEY) === '114') {
+  if (props.getProperty(PROGRESS_KEY) === '114' || shouldStartConditionalsBlock_(props)) {
     const lock = LockService.getScriptLock();
     lock.waitLock(15000);
-    try { advanceToSkillsBlock_(props); }
-    finally { lock.releaseLock(); }
+    try {
+      advanceToSkillsBlock_(props);
+      startConditionalsBlock_(props);
+    } finally { lock.releaseLock(); }
   }
   if (PropertiesService.getScriptProperties().getProperty(PROGRESS_KEY) === '104') {
     const lock = LockService.getScriptLock();
@@ -2131,7 +2294,9 @@ function verifyAndSave_(data) {
     const sheet = getOrCreateSheet_();
     const epoch = rewardEpoch_();
     unlockSet106IfCompleted_(sheet);
-    advanceToSkillsBlock_(PropertiesService.getScriptProperties());
+    const props = PropertiesService.getScriptProperties();
+    advanceToSkillsBlock_(props);
+    startConditionalsBlock_(props);
     const rewardBefore = rewardStatusFromSheet_(sheet, epoch);
     const lastRow = sheet.getLastRow();
 
