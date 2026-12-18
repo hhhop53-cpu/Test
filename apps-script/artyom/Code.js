@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 135;
+const TOTAL_SETS = 155;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -1663,7 +1663,104 @@ for (let n=126; n<=135; n++) {
   TEST_SETS.push({title:'English B1 · Future in the Past & Conditionals · '+(n-125)+'/10',questions:[]});
 }
 
+
+const FULL_REVIEW_TOPICS_ = [
+  'Основы грамматики', 'Наречия и связки', 'Приставки и суффиксы',
+  'Фразовые глаголы', 'Used to', 'Активный и пассивный залог',
+  'Времена', 'Неправильные глаголы и Perfect', 'Текст B1',
+  'Степени сравнения', 'Future in the Past', 'Conditionals'
+];
+
+const FULL_REVIEW_PREPOSITIONS_ = [
+  q_('Prepositions','We have tennis practice ___ Tuesdays.','in','on','at','from',1,'Для дней недели используется on.'),
+  q_('Prepositions','The lesson starts ___ six o’clock.','on','in','at','of',2,'Для точного времени используется at.'),
+  q_('Prepositions','We usually go swimming ___ summer.','in','on','at','to',0,'Для времён года используется in.'),
+  q_('Prepositions','After school, I went ___ the library.','for','on','from','to',3,'Go to a place — идти в какое-либо место.'),
+  q_('Prepositions','She put the books ___ her backpack and closed it.','at','on','in','from',2,'In означает внутри.'),
+  q_('Prepositions','The cup is ___ the table, next to my plate.','in','on','at','to',1,'On означает на поверхности.')
+];
+
+function buildFullReviewQuestions_(setNumber, round) {
+  const offset = setNumber - 136;
+  const seed = offset + round;
+  const selected = [];
+  const prompts = new Set();
+
+  function take(topic, pool, pick) {
+    for (let i=0; i<pool.length; i++) {
+      const question = pool[(pick+i)%pool.length];
+      if (prompts.has(question.prompt) || new Set(question.options).size!==4) continue;
+      selected.push({...question,type:topic+' · '+question.type});
+      prompts.add(question.prompt);
+      return;
+    }
+    throw new Error('Недостаточно разных вопросов по теме: '+topic);
+  }
+
+  const basicTypes = ['Личные местоимения','Множественное число','This/that/these/those',
+    'To be','Mine/yours/hers/ours','Притяжательные прилагательные','Артикли'];
+  const basic = TEST_SETS.slice(5,10).flatMap(test=>test.questions);
+  const foundationPools = basicTypes.map(type=>basic.filter(q=>q.type.startsWith(type)));
+  foundationPools.push(FULL_REVIEW_PREPOSITIONS_);
+  const adverbs = buildNewAdverbQuestions_(16+(offset+round*3)%20,round);
+  const links = TEST_SETS.slice(10,15).flatMap(test=>test.questions)
+    .filter(q=>['therefore','however','although','perhaps','barely'].some(word=>
+      q.options[q.correctIndex].toLowerCase().includes(word)));
+  const adverbReview = seed%3===0 && links.length>2 ? links : adverbs;
+  const suffixes = buildSuffixQuestions_(36+offset%5,round);
+  const prefixes = buildMixedAffixQuestions_(41+(offset+round)%5,round)
+    .filter(q=>q.type.startsWith('Prefixes'));
+  const earlyPhrasal = buildPV21Questions_(46+(offset+round)%10,round).slice(0,13);
+  const latePhrasal = buildPV17Questions_(56+(offset+round)%10,round).slice(0,13);
+  const used = [buildMixed75Questions_,buildMixed85Questions_,buildMixed95Questions_,
+    buildMixed105Questions_,buildMixed115Questions_][seed%5](66+Math.min(seed%5,4)*10+offset%10,round)
+    .filter(q=>q.type.startsWith('Used to'));
+  const voice = TEST_SETS.slice(0,5).flatMap(test=>test.questions);
+  const mixed = buildMixed115Questions_(106+offset%10,round+(offset%2)*2);
+  const tenses = mixed.filter(q=>q.type.startsWith('Tenses')).concat(
+    buildMixed75Questions_(66+(offset+1)%10,round).filter(q=>q.type.startsWith('Tenses')));
+  function tensePool(index) {
+    const [tense,prompt,answer,...wrong] = MIX_TENSES_[index];
+    return tenses.filter(question=>question.type==='Tenses · '+tense).concat(
+      q_('Tenses · '+tense,'Вставь форму ('+tense+'): '+prompt,answer,...wrong,0,tense+' — '+answer+'.'));
+  }
+  const alsoUsed = mixed.filter(q=>q.type==='Used to · '+['Past habit','Be used to','Get used to'][seed%3]);
+  const skills = buildSkills125Questions_(116+offset%10,round+Math.floor(offset/10));
+  const conditional = buildConditionals135Questions_(126+offset%10,round+Math.floor(offset/10));
+
+  const pools = [
+    [foundationPools[seed%8],foundationPools[(seed+3)%8]],
+    [adverbs,adverbReview],
+    [prefixes,suffixes],
+    [earlyPhrasal,latePhrasal],
+    [used,alsoUsed],
+    [voice.filter(q=>q.type.startsWith('Active')),voice.filter(q=>q.type.startsWith('Passive'))],
+    [tensePool(seed%12),tensePool((seed+5)%12)],
+    [skills.filter(q=>q.type.startsWith('Irregular verbs')),skills.filter(q=>q.type.startsWith('Perfect'))],
+    [skills.filter(q=>q.type.startsWith('Reading B1')),skills.filter(q=>q.type.startsWith('Reading B1'))],
+    [skills.filter(q=>q.type==='Comparison · Comparative'),skills.filter(q=>q.type==='Comparison · Superlative')],
+    [conditional.filter(q=>q.type==='Future in the Past'),conditional.filter(q=>q.type==='Future in the Past')],
+    [conditional.filter(q=>q.type===['Zero Conditional','First Conditional','Second Conditional','Third Conditional'][seed%4]),
+      conditional.filter(q=>q.type===['Zero Conditional','First Conditional','Second Conditional','Third Conditional'][(seed+1)%4])]
+  ];
+  FULL_REVIEW_TOPICS_.forEach((topic,index)=>{
+    const pick = offset*7 + round*11 + index;
+    take(topic,pools[index][0],pick);
+    take(topic,pools[index][1],pick+3);
+    if (index===offset%FULL_REVIEW_TOPICS_.length) {
+      const extraPool = topic==='Времена' ? tenses : pools[index][0].concat(pools[index][1]);
+      take(topic,extraPool,pick+5);
+    }
+  });
+  return selected;
+}
+
+for (let n=136;n<=155;n++) {
+  TEST_SETS.push({title:'English A2–B1 · Общее повторение · '+(n-135)+'/20',questions:[]});
+}
+
 function buildSetQuestions_(setNumber) {
+ if(setNumber>=136)return buildFullReviewQuestions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=126)return buildConditionals135Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=116)return buildSkills125Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=106)return buildMixed115Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
@@ -2164,8 +2261,29 @@ function startConditionalsBlock_(props) {
   props.setProperty(CONDITIONALS_BLOCK_STARTED_KEY_, '1');
 }
 
+function unlockSet136IfCompleted_(sheet, props) {
+  if (props.getProperty(PROGRESS_KEY) !== '134') return;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const completed = sheet.getRange(2, 9, lastRow-1, 1).getValues().some(function(row) {
+    try {
+      const details = JSON.parse(String(row[0] || '{}'));
+      return details.student === 'Артём' && Number(details.setNumber) === 135 &&
+        details.verified === true && details.passed === true &&
+        Number(details.score) === 25 && Number(details.total) === 25;
+    } catch (ignore) { return false; }
+  });
+  if (completed) props.setProperty(PROGRESS_KEY,'135');
+}
+
 function currentSetPayload_() {
   const props = PropertiesService.getScriptProperties();
+  if (props.getProperty(PROGRESS_KEY) === '134') {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try { unlockSet136IfCompleted_(getOrCreateSheet_(),props); }
+    finally { lock.releaseLock(); }
+  }
   if (props.getProperty(PROGRESS_KEY) === '114' || shouldStartConditionalsBlock_(props)) {
     const lock = LockService.getScriptLock();
     lock.waitLock(15000);
@@ -2297,6 +2415,7 @@ function verifyAndSave_(data) {
     const props = PropertiesService.getScriptProperties();
     advanceToSkillsBlock_(props);
     startConditionalsBlock_(props);
+    unlockSet136IfCompleted_(sheet,props);
     const rewardBefore = rewardStatusFromSheet_(sheet, epoch);
     const lastRow = sheet.getLastRow();
 

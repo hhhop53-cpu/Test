@@ -98,7 +98,7 @@ const phrasalContext = {
 };
 vm.createContext(phrasalContext);
 vm.runInContext(source,phrasalContext,{timeout:5000});
-if(vm.runInContext('TEST_SETS.length===135 && TOTAL_SETS===135',phrasalContext)!==true)throw Error('Expected 135 complete sets');
+if(vm.runInContext('TEST_SETS.length===155 && TOTAL_SETS===155',phrasalContext)!==true)throw Error('Expected 155 complete sets');
 const phraseCoverage = new Set();
 const expectedWords = [
   'wake up','get up','turn on','look for','put on',
@@ -262,3 +262,23 @@ for (let set=126;set<=135;set++) {
   }
 }
 if(conditionalFirstRounds.size!==10)throw Error('Expected ten distinct conditional tests');
+
+const fullReviewSignatures = new Set();
+const fullReviewTopics = vm.runInContext('FULL_REVIEW_TOPICS_',phrasalContext);
+for(let set=136;set<=155;set++) {
+  const topicWithExtra = fullReviewTopics[(set-136)%fullReviewTopics.length];
+  const retrySignatures = new Set();
+  for(let round=0;round<30;round++) {
+    const questions=vm.runInContext('buildFullReviewQuestions_('+set+','+round+')',phrasalContext);
+    if(questions.length!==25 || new Set(questions.map(q=>q.prompt)).size!==25 ||
+      questions.some(q=>q.options.length!==4 || new Set(q.options).size!==4 || !q.options[q.correctIndex]) ||
+      fullReviewTopics.some(topic=>questions.filter(q=>q.type.startsWith(topic+' · ')).length!==(topic===topicWithExtra?3:2))) {
+      throw Error('Invalid full review set '+set+', retry '+round);
+    }
+    const signature=JSON.stringify(questions.map(q=>[q.prompt,q.options]));
+    if(retrySignatures.has(signature))throw Error('Repeated retry in full review set '+set);
+    retrySignatures.add(signature);
+    if(round===0)fullReviewSignatures.add(signature);
+  }
+}
+if(fullReviewSignatures.size!==20)throw Error('Expected twenty distinct full review sets');

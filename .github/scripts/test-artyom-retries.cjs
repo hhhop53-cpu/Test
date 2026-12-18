@@ -33,7 +33,7 @@ function assert(c,message){if(!c)throw new Error(message);}
 
 const s=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'15',ARTYOM_BARELY_EXTRA_SET_NUMBER:'14'});
 const before=s.run('currentSetPayload_()');
-assert(before.setNumber===16 && before.totalSets===135 && before.questions.length===25,
+assert(before.setNumber===16 && before.totalSets===155 && before.questions.length===25,
        'Initial new adverb set should be 16/25 with 15 questions.');
 const original=s.run('buildSetQuestions_(16)');
 const bad=original.map(q=>({questionId:q.id,selectedIndex:(q.correctIndex+1)%4}));
@@ -79,7 +79,7 @@ previousCompletion[8]=JSON.stringify({
 });
 prior20.rows.push(previousCompletion);
 const unlocked=prior20.run('currentSetPayload_()');
-assert(unlocked.setNumber===21 && unlocked.totalSets===135 &&
+assert(unlocked.setNumber===21 && unlocked.totalSets===155 &&
        unlocked.questions.length===25,'Verified former final set20 should unlock 21/25.');
 assert(prior20.values.get('ARTYOM_CURRENT_TEST_INDEX')==='20',
        'Verified 20/20 migration must persist level 21.');
@@ -95,7 +95,7 @@ assert(notYetFinished.run('currentSetPayload_()').setNumber===20,
 
 const newBlock=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'20'});
 const fresh=newBlock.run('currentSetPayload_()');
-assert(fresh.setNumber===21&&fresh.totalSets===135&&fresh.questions.length===25,
+assert(fresh.setNumber===21&&fresh.totalSets===155&&fresh.questions.length===25,
        'The new block must begin at 21/30 with 25 questions.');
 const wrongAnswers=newBlock.run('buildSetQuestions_(21)')
   .map(q=>({questionId:q.id,selectedIndex:(q.correctIndex+1)%4}));
@@ -134,7 +134,7 @@ assert(newBlock.values.get('ARTYOM_CURRENT_TEST_INDEX')==='21'&&
 // A 20/20 on former final set 25 now advances to the newly added set 26.
 const finale=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'24'});
 const finalTest=finale.run('currentSetPayload_()');
-assert(finalTest.setNumber===25&&finalTest.totalSets===135,'Previously final set 25 must still be playable.');
+assert(finalTest.setNumber===25&&finalTest.totalSets===155,'Previously final set 25 must still be playable.');
 finale.context.__testRequest={
  attemptId:'attempt2501',testId:finalTest.testId,setNumber:25,
  answers:finale.run('buildSetQuestions_(25)').map(q=>({
@@ -182,7 +182,7 @@ const prior25=Array(13).fill('');
 prior25[8]=JSON.stringify({student:'Артём',setNumber:25,verified:true,passed:true,score:20,total:20});
 migrated25.rows.push(prior25);
 const restored=migrated25.run('currentSetPayload_()');
-assert(restored.setNumber===26&&restored.totalSets===135&&restored.questions.length===25,
+assert(restored.setNumber===26&&restored.totalSets===155&&restored.questions.length===25,
   'Historical verified 25/25 must automatically open set26 of 30.');
 assert(migrated25.values.get('ARTYOM_CURRENT_TEST_INDEX')==='25',
   'Auto-migration after verified set25 must persist progress.');
@@ -195,7 +195,7 @@ assert(incomplete25.run('currentSetPayload_()').setNumber===25,
 
 const newReview=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'25'});
 const newTest=newReview.run('currentSetPayload_()');
-assert(newTest.setNumber===26&&newTest.totalSets===135&&newTest.questions.length===25,
+assert(newTest.setNumber===26&&newTest.totalSets===155&&newTest.questions.length===25,
   'New review block starts at 26/30 and 25 questions.');
 newReview.context.__testRequest={
  attemptId:'attempt2601',testId:newTest.testId,setNumber:26,
@@ -226,7 +226,7 @@ assert(newReview.run('currentSetPayload_()').setNumber===27,
 
 const last=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'29'});
 const final30=last.run('currentSetPayload_()');
-assert(final30.setNumber===30&&final30.totalSets===135&&final30.questions.length===25,
+assert(final30.setNumber===30&&final30.totalSets===155&&final30.questions.length===25,
   'Final set30 contains 25 questions.');
 last.context.__testRequest={
  attemptId:'attempt3001',testId:final30.testId,setNumber:30,
@@ -288,14 +288,14 @@ const row105=Array(13).fill('');
 row105[8]=JSON.stringify({student:'Артём',setNumber:105,verified:true,passed:true,score:25,total:25});
 last105.rows.push(row105);
 const next106=last105.run('currentSetPayload_()');
-assert(next106.setNumber===106 && next106.totalSets===135 && next106.questions.length===25,
+assert(next106.setNumber===106 && next106.totalSets===155 && next106.questions.length===25,
   'Verified 105 must unlock 106 with 25 questions.');
 assert(last105.rows.length===1 && last105.run('currentSetPayload_().pointsBalance')===500,
   'Opening 106 must preserve history and balance.');
 
 const skipped115=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'114',ARTYOM_CONDITIONALS_BLOCK_STARTED:'1'});
 const skills116=skipped115.run('currentSetPayload_()');
-assert(skills116.setNumber===116 && skills116.totalSets===135 && skills116.questions.length===25,
+assert(skills116.setNumber===116 && skills116.totalSets===155 && skills116.questions.length===25,
   'The new block starts at 116 without finishing 115.');
 assert(skipped115.rows.length===0 && skills116.pointsBalance===500,
   'Skipping set 115 must not create an attempt or change the balance.');
@@ -313,7 +313,7 @@ assert(passed116.passed && passed116.currentSet===117 && passed116.pointsAwarded
 
 const conditional=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'118'});
 const conditionalQuiz=conditional.run('currentSetPayload_()');
-assert(conditionalQuiz.setNumber===126 && conditionalQuiz.totalSets===135 && conditionalQuiz.questions.length===25,
+assert(conditionalQuiz.setNumber===126 && conditionalQuiz.totalSets===155 && conditionalQuiz.questions.length===25,
   'Open the new block immediately even if the old block is still in progress.');
 assert(conditional.rows.length===0 && conditionalQuiz.pointsBalance===500,
   'The switch must not add attempts or change the balance.');
@@ -330,6 +330,25 @@ assert(conditionalFail.pointsPenalty===10 && !conditionalFail.passed && conditio
 const conditionalPass=submitConditional(conditional,conditionalRetry,'conditional-pass',true);
 assert(conditionalPass.passed && conditionalPass.currentSet===127 && conditionalPass.pointsAwarded===80,
   'A perfect score must award eighty points and advance.');
-const final135=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'134'});
-const topicDone=submitConditional(final135,final135.run('currentSetPayload_()'),'conditional-final',true);
-assert(topicDone.topicCompleted && topicDone.score===25,'Set 135 must finish the new block.');
+
+const completed135=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'134'});
+assert(completed135.run('currentSetPayload_().setNumber')===135,'An unfinished 135 must stay open.');
+const saved135=Array(13).fill('');
+saved135[8]=JSON.stringify({student:'Артём',setNumber:135,verified:true,passed:true,score:25,total:25});
+completed135.rows.push(saved135);
+const fullReview=completed135.run('currentSetPayload_()');
+assert(fullReview.setNumber===136 && fullReview.totalSets===155 && fullReview.questions.length===25,
+  'A verified completed set 135 opens full review.');
+assert(completed135.rows.length===1 && fullReview.pointsBalance===500,
+  'Opening review preserves the existing history and points.');
+const failedReview=submitConditional(completed135,fullReview,'full-review-fail',false);
+const retryReview=completed135.run('currentSetPayload_()');
+assert(failedReview.pointsPenalty===10 && !failedReview.passed &&
+  retryReview.testId!==fullReview.testId && retryReview.setNumber===136,
+  'A failed full review takes ten points and changes the variant.');
+const passedReview=submitConditional(completed135,retryReview,'full-review-pass',true);
+assert(passedReview.currentSet===137 && passedReview.pointsAwarded===80,
+  'A perfect full review advances and awards eighty points.');
+const final155=makeSandbox({ARTYOM_CURRENT_TEST_INDEX:'154'});
+const topicDone=submitConditional(final155,final155.run('currentSetPayload_()'),'full-review-final',true);
+assert(topicDone.topicCompleted && topicDone.score===25,'Set 155 completes the new block.');
