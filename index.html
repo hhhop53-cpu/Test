@@ -198,16 +198,23 @@ function jsonpRequest(params, timeoutMs = 20000) {
   });
 }
 
+function totalEarned(d){
+  if(d.earned==null)return null;
+  const manual=(d.history||[]).reduce((sum,t)=>sum+(t.type==='adjustment'?Number(t.amount):0),0);
+  if(!manual)return d.earned;
+  if(Number.isFinite(d.pointsBalance)&&d.pointsBalance!==0&&Number.isFinite(d.spent))return d.pointsBalance+d.spent;
+  return Number(d.earned)+manual;
+}
 async function loadRewardHistory() {
   const status=el('rewardHistoryStatus');
   const root=el('rewardHistoryEntries');
   try {
     const data=await jsonpRequest({action:'getRewards'});
     if(!data||!data.ok||!Array.isArray(data.history)) throw new Error(data&&data.error||'История пока не подключена на сервере');
-    status.textContent='Баланс: '+data.pointsBalance+' · Начислено: '+data.earned+' · Списано (включая штрафы): '+data.spent;
+    status.textContent='Баланс: '+data.pointsBalance+' · Начислено: '+totalEarned(data)+' · Списано (включая штрафы): '+data.spent;
     root.replaceChildren();
     if(!data.history.length){const p=document.createElement('p');p.textContent='Операций пока нет';root.append(p);}
-    data.history.slice(0,30).forEach(item=>{const p=document.createElement('div');p.className='review';p.textContent=(item.type==='earn'?'➕ +':'➖ −')+item.amount+' баллов · '+(item.reason||'Операция')+' · '+(item.date||'');root.append(p);});
+    data.history.slice(0,30).forEach(item=>{const p=document.createElement('div');p.className='review';p.textContent=(item.type==='earn'||item.type==='adjustment'?'➕ +':'➖ −')+item.amount+' баллов · '+(item.reason||'Операция')+' · '+(item.date||'');root.append(p);});
   }catch(error){status.textContent='История появится после обновления серверной части.';root.replaceChildren();}
 }
 
