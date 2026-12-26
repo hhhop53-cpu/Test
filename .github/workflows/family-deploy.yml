@@ -45,13 +45,13 @@ jobs:
           fi
           clasp create-deployment --deploymentId "$deployment_id" --description "Family cabinet parent credits and deductions"
           clasp list-deployments | grep -F "$deployment_id" >/dev/null
-          for mode in credit spend; do
-            label="family$mode"
-            for i in {1..6}; do
-              curl -fsSL --max-time 25 "https://script.google.com/macros/s/$deployment_id/exec?mode=$mode&v=$RANDOM" -o page.html || true
-              if grep -q "$label" page.html; then break; fi
-              sleep 5
-            done
-            grep -q "$label" page.html
-            echo "Verified $mode form"
-          done
+          # Verify the uploaded files directly. The public URL wraps the form in an iframe.
+          clasp pull
+          node - "$source_file" "$code_path" "$ui" Index.html <<'NODE'
+          const fs = require('node:fs');
+          const read = path => fs.readFileSync(path, 'utf8').replace(/\r\n/g, '\n').trim();
+          for (const i of [2,4]) {
+            if (read(process.argv[i]) !== read(process.argv[i+1])) throw Error('Published file mismatch');
+          }
+          console.log('Verified family code and form');
+          NODE
