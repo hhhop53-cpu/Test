@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'apps-script/family/Code.gs'
+      - 'apps-script/family/Index.html'
       - '.github/workflows/family-deploy.yml'
   workflow_dispatch:
 permissions:
@@ -36,10 +37,21 @@ jobs:
           code_path=Code.js
           if [[ -f Code.gs ]]; then code_path=Code.gs; fi
           test -s "$code_path"
-          # The live project contains only the parent app. Keep its manifest and UI.
-          if ! cmp -s "$code_path" "$source_file"; then
+          ui="$GITHUB_WORKSPACE/apps-script/family/Index.html"
+          if ! cmp -s "$code_path" "$source_file" || ! cmp -s Index.html "$ui"; then
             cp "$source_file" "$code_path"
+            cp "$ui" Index.html
             clasp push --force
           fi
-          clasp create-deployment --deploymentId "$deployment_id" --description "Family cabinet allows parent deductions below zero for Artyom"
+          clasp create-deployment --deploymentId "$deployment_id" --description "Family cabinet parent credits and deductions"
           clasp list-deployments | grep -F "$deployment_id" >/dev/null
+          for mode in credit spend; do
+            label="family$mode"
+            for i in {1..6}; do
+              curl -fsSL --max-time 25 "https://script.google.com/macros/s/$deployment_id/exec?mode=$mode&v=$RANDOM" -o page.html || true
+              if grep -q "$label" page.html; then break; fi
+              sleep 5
+            done
+            grep -q "$label" page.html
+            echo "Verified $mode form"
+          done
