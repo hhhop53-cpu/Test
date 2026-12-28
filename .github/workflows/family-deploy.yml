@@ -43,7 +43,7 @@ jobs:
             cp "$ui" Index.html
             clasp push --force
           fi
-          clasp create-deployment --deploymentId "$deployment_id" --description "Family cabinet parent credits and deductions"
+          clasp create-deployment --deploymentId "$deployment_id" --description "Reconcile quiz totals with live parent journals"
           clasp list-deployments | grep -F "$deployment_id" >/dev/null
           # Verify the uploaded files directly. The public URL wraps the form in an iframe.
           clasp pull
@@ -54,4 +54,29 @@ jobs:
             if (read(process.argv[i]) !== read(process.argv[i+1])) throw Error('Published file mismatch');
           }
           console.log('Verified family code and form');
+          NODE
+      - name: Check both read-only balance snapshots
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          const html=fs.readFileSync('family/index.html','utf8');
+          const base=html.match(/href="(https:\/\/script.google.com\/macros\/s\/[^"]+?\/exec)\?mode=credit"/)[1];
+          async function check(child){
+            for(let attempt=0;attempt<4;attempt++){
+              try{
+                const cb='familyCb'+Date.now()+'_1';
+                const r=await fetch(base+'?action=snapshot&child='+child+'&callback='+cb,{signal:AbortSignal.timeout(45000)});
+                const raw=(await r.text()).trim();
+                if(!raw.startsWith(cb+'('))throw Error('Missing callback');
+                const b=JSON.parse(raw.slice(cb.length+1,-2));
+                if(!b.ok || b.earned-b.spent!==b.pointsBalance) throw Error('Balance check failed');
+                const j=JSON.parse(fs.readFileSync('rewards/'+child+'-transactions.json'));
+                if(!b.history.some(t=>t.id===j.transactions.at(-1).id))throw Error('Missing latest entry');
+                console.log(child,'verified');return;
+              }catch(e){console.log(child,'attempt',attempt+1,e.message.slice(0,30));}
+              await new Promise(r=>setTimeout(r,3000));
+            }
+            throw Error('Snapshot not verified');
+          }
+          Promise.all(['artyom','dasha'].map(check)).catch(()=>process.exitCode=1);
           NODE
