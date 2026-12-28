@@ -1,10 +1,155 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142338"><link rel="manifest" href="manifest.json"><title>Семейный кабинет</title><style>*{box-sizing:border-box}body{margin:0;background:#142338;color:#fff;font:17px -apple-system,sans-serif}main{max-width:650px;margin:auto;padding:24px 16px 50px}h1{font-size:30px}section{background:#23364e;border-radius:22px;padding:20px;margin:16px 0}small,p{color:#c3d0e1}button,a{font:inherit;color:#132338;background:#b9e8d0;border:0;border-radius:12px;padding:12px;text-decoration:none;display:inline-block}button{cursor:pointer}strong{font-size:42px;display:block;margin:8px 0}progress{width:100%;accent-color:#b9e8d0}details{margin-top:16px}summary{cursor:pointer}li{padding:10px 0;border-bottom:1px solid #40536a;font-size:14px}ul{padding-left:20px}.stats{display:flex;gap:20px;flex-wrap:wrap}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.actions a{padding:13px 4px;font-size:clamp(14px,4vw,17px)}#refresh{grid-column:1/-1;background:transparent;color:#b9e8d0;border:1px solid #53677d}</style><main><small>СЕМЬЯ · ОБУЧЕНИЕ</small><h1>Семейный кабинет</h1><p>Баллы и прогресс из действующей системы тестов.</p><div class="actions"><a href="https://script.google.com/macros/s/AKfycbyv9nRyYn8Wd7ek41fIqNffDk5iBxv9noZoHiyWxsXEA8qqrhqfgiYi3P7HGbAjgAIAxQ/exec?mode=credit">Начислить баллы</a> <a href="https://script.google.com/macros/s/AKfycbyv9nRyYn8Wd7ek41fIqNffDk5iBxv9noZoHiyWxsXEA8qqrhqfgiYi3P7HGbAjgAIAxQ/exec">Списать баллы</a> <button id="refresh">Обновить данные</button></div><p id="status" role="status"></p><div id="cards"></div><small>Начислить и списать баллы можно с паролем родителя.</small></main><script>
-function totalEarned(d){
-  if(d.earned==null)return null;
-  const manual=(d.history||[]).reduce((sum,t)=>sum+(t.type==='adjustment'?Number(t.amount):0),0);
-  if(!manual)return d.earned;
-  if(Number.isFinite(d.pointsBalance)&&d.pointsBalance!==0&&Number.isFinite(d.spent))return d.pointsBalance+d.spent;
-  return Number(d.earned)+manual;
+const kids=[{name:'Артём',page:'../index.html',api:'https://script.google.com/macros/s/AKfycby7h-mc--QERnZ_N62qBu2FbjmvOHRYYzFAMH0ziH3w1w3uVgPUM2_EVX2EEw4zzc7VPw/exec'},{name:'Даша',page:'../dasha.html',api:'https://script.google.com/macros/s/AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw/exec'}];
+// The quizzes include a cached copy of the manual journal. Replace that
+// part once, retaining historical deductions and all test penalties.
+function reconcile_(b,j) {
+ if(!b.ok || !Array.isArray(b.history) || !Number.isSafeInteger(b.earned) ||
+    !Number.isSafeInteger(b.spent)) throw Error('Баланс недоступен');
+ const sum=(rows,type)=>rows.reduce((n,t)=>n+(t.type===type?t.amount:0),0);
+ const oldSpent=sum(b.history,'spend');
+ const oldEarned=b.earned+sum(b.history,'adjustment');
+ const oldBalance=oldEarned-b.spent;
+ if(b.pointsBalance!==oldBalance && !(j.student==='Даша' && oldBalance<0 && b.pointsBalance===0))
+   throw Error('Итоги не совпадают с историей');
+ const manual=j.transactions;
+ const ids=new Set(manual.map(t=>t.id));
+ if(ids.size!==manual.length || manual.some(t=>!['spend','adjustment'].includes(t.type)||!Number.isSafeInteger(t.amount)||t.amount<=0)
+   || b.history.some(t=>['spend','adjustment'].includes(t.type)&&t.id&&!ids.has(t.id)))
+   throw Error('Журнал обновляется');
+ const earned=b.earned+sum(manual,'adjustment');
+ const spent=b.spent-oldSpent+sum(manual,'spend');
+ const history=b.history.filter(t=>t.type!=='spend'&&t.type!=='adjustment').concat(manual)
+   .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ return {ok:true,earned,spent,pointsBalance:earned-spent,history};
 }
-const kids=[{name:'Артём',page:'../index.html',api:'https://script.google.com/macros/s/AKfycby7h-mc--QERnZ_N62qBu2FbjmvOHRYYzFAMH0ziH3w1w3uVgPUM2_EVX2EEw4zzc7VPw/exec'},{name:'Даша',page:'../dasha.html',api:'https://script.google.com/macros/s/AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw/exec'}];let seq=0;function api(k,action){return new Promise((resolve,reject)=>{let cb='familyCb'+Date.now()+'_'+(++seq),sc=document.createElement('script'),timer=setTimeout(()=>finish(Error('Сервер не ответил')),20000);function finish(err,data){clearTimeout(timer);delete window[cb];sc.remove();err?reject(err):resolve(data)}window[cb]=d=>d&&d.ok?finish(null,d):finish(Error(d?.error||'Нет данных'));sc.onerror=()=>finish(Error('Ошибка подключения'));sc.src=k.api+'?action='+action+'&callback='+cb;document.body.append(sc)})}function el(t,v,p){let e=document.createElement(t);e.textContent=v;p.append(e);return e}const num=v=>v==null?'—':String(v);async function load(){let b=document.getElementById('refresh'),root=document.getElementById('cards'),status=document.getElementById('status');b.disabled=true;root.replaceChildren();status.textContent='Получаем данные…';await Promise.all(kids.map(async k=>{let s=el('section','',root);el('h2',k.name,s);let balance=el('strong','—',s),label=el('small','Баланс баллов',s),stats=el('p','Загрузка истории…',s),progress=el('p','Загрузка прогресса…',s),bar=el('progress','',s);bar.max=100;bar.hidden=true;let a=el('a','Открыть тесты',s);a.href=k.page;let details=el('details','',s);el('summary','История баллов',details);let list=el('ul','',details);await Promise.all([api(k,'getRewards').then(d=>{balance.textContent=num(d.pointsBalance);stats.textContent='Начислено: '+num(totalEarned(d))+' · Списано: '+num(d.spent);(d.history||[]).slice(0,40).forEach(t=>el('li',(t.type==='earn'||t.type==='adjustment'?'+':'−')+t.amount+' · '+(t.reason||'')+' · '+(t.date||''),list));if(!list.children.length)el('li','Нет операций',list)}).catch(e=>{stats.textContent='История недоступна: '+e.message}),api(k,'getTest').then(d=>{let n=Number(d.setNumber??d.level),total=Number(d.totalSets??d.totalLevels);progress.textContent=Number.isFinite(n)&&total>0?'Текущий тест: '+n+' из '+total:'Прогресс недоступен';if(n>0&&total>0){bar.hidden=false;bar.value=Math.min(100,(n-1)/total*100)}if(balance.textContent==='—')balance.textContent=num(d.pointsBalance)}).catch(e=>{progress.textContent='Прогресс недоступен: '+e.message})])}));status.textContent='Последняя попытка обновления: '+new Date().toLocaleTimeString('ru-RU');b.disabled=false}document.getElementById('refresh').onclick=load;load();window.addEventListener('pageshow',e=>{if(e.persisted)load()});setInterval(()=>{if(!document.hidden&&!document.getElementById('refresh').disabled)load()},60000);
+
+async function journal(k,manual){
+  const abort=new AbortController();
+  const timer=setTimeout(()=>abort.abort(),12500);
+  try{
+    const path='rewards/'+k.id+'-transactions.json';
+    const url=manual?'https://api.github.com/repos/hhhop53-cpu/Test/contents/'+path+'?ref=main&v=':
+      'https://raw.githubusercontent.com/hhhop53-cpu/Test/main/'+path+'?v=';
+    const r=await fetch(url+Date.now(),{cache:'no-store',signal:abort.signal});
+    if(!r.ok)throw Error('Журнал временно недоступен');
+    let j=await r.json();
+    if(manual)j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content),c=>c.charCodeAt(0))));
+    if(j.student!==k.name||j.schemaVersion!==1||!Array.isArray(j.transactions))throw Error('Неверный журнал');
+    return j;
+  }finally{clearTimeout(timer)}
+}
+async function snapshot(k,manual,receiptId){
+  const [b,j]=await Promise.all([api(k.api,{action:'getRewards'}),journal(k,manual).catch(()=>manual?journal(k,false).catch(()=>null):null)]);
+  const known=k.journal||[];
+  const items=b.history.filter(t=>t.type==='spend'||t.type==='adjustment');
+  const candidates=[j?.transactions,known,items].filter(rows=>rows&&rows.length);
+  const latest=candidates.sort((a,b)=>b.length-a.length)[0]||[];
+  if(!j&&known.length)throw Error('Журнал не ответил. Нажми «Обновить данные» ещё раз.');
+  if(receiptId&&!latest.some(t=>t.id===receiptId))throw Error('Операция ещё не появилась. Обнови данные, не повторяй операцию.');
+  const result=reconcile_(b,{student:k.name,transactions:latest});
+  return {...result,history:result.history.slice(0,40),journal:latest,verified:!!j};
+}
+
+const refresh=document.getElementById('refresh'),statusLine=document.getElementById('status');
+let receipt=location.hash.match(/^#(artyom|dasha)\/([a-zA-Z0-9_-]{8,80})$/);
+let seq=0,version=0,lastStart=0;
+function api(url,params){
+  return new Promise((resolve,reject)=>{
+    const cb='familyCb'+Date.now()+'_'+(++seq),sc=document.createElement('script');
+    const timer=setTimeout(()=>finish(Error('Сервер не ответил')),45000);
+    function finish(err,data){
+      clearTimeout(timer);
+      delete window[cb];
+      sc.remove();
+      err?reject(err):resolve(data);
+    }
+    window[cb]=d=>d&&d.ok?finish(null,d):finish(Error(d?.error||'Нет данных'));
+    sc.onerror=()=>finish(Error('Ошибка подключения'));
+    sc.src=url+'?'+new URLSearchParams({...params,callback:cb});
+    document.body.append(sc);
+  });
+}
+function el(tag,value,parent){
+  const node=document.createElement(tag);
+  node.textContent=value;
+  parent.append(node);
+  return node;
+}
+for(const k of kids){
+  k.id=k.name==='Даша'?'dasha':'artyom';
+  const s=el('section','',document.getElementById('cards'));
+  el('h2',k.name,s);
+  k.balance=el('strong','—',s);
+  el('small','Баланс баллов',s);
+  k.stats=el('p','',s);
+  k.note=el('small','',s);
+  k.progress=el('p','Загрузка прогресса…',s);
+  k.bar=el('progress','',s);
+  k.bar.max=100;
+  k.bar.hidden=true;
+  el('a','Открыть тесты',s).href=k.page;
+  const details=el('details','',s);
+  el('summary','История баллов',details);
+  k.list=el('ul','',details);
+}
+async function progress(k){
+  if(k.loading)return;
+  k.loading=true;
+  try{
+    const d=await api(k.api,{action:'getTest'});
+    const n=Number(d.setNumber??d.level),total=Number(d.totalSets??d.totalLevels);
+    if(!(n>0&&total>0))throw Error();
+    k.progress.textContent='Текущий тест: '+n+' из '+total;
+    k.bar.hidden=false;
+    k.bar.value=Math.min(100,(n-1)/total*100);
+  }catch{
+    k.progress.textContent='Прогресс недоступен';
+    k.bar.hidden=true;
+  }finally{k.loading=false}
+}
+async function balances(k,v,manual){
+  k.note.textContent='Сверяем баланс…';
+  const q={};
+  if(receipt&&receipt[1]===k.id)q.receipt=receipt[2];
+  try{
+    const d=await snapshot(k,manual,q.receipt);
+    if(v!==version)return false;
+    if(!Array.isArray(d.history)||!Number.isSafeInteger(d.pointsBalance)||d.earned-d.spent!==d.pointsBalance)throw Error('Не удалось сверить суммы');
+    const list=document.createDocumentFragment();
+    for(const t of d.history){
+      const sign=['earn','adjustment'].includes(t.type)?'+':'−';
+      const dt=new Date(t.date);
+      const when=isNaN(dt)?t.date:dt.toLocaleString('ru-RU');
+      el('li',sign+t.amount+' · '+(t.reason||'')+' · '+when,list);
+    }
+    if(!d.history.length)el('li','Нет операций',list);
+    k.journal=d.journal;
+    k.list.replaceChildren(list);
+    k.balance.textContent=String(d.pointsBalance);
+    k.stats.textContent='Начислено: '+d.earned+' · Списано: '+d.spent;
+    k.time=new Date().toLocaleTimeString('ru-RU');
+    k.note.textContent=(!d.verified?'Без сверки с журналом. ':'')+(q.receipt?'Операция учтена. ':'')+'Обновлено в '+k.time;
+    if(q.receipt){receipt=null;history.replaceState(null,'',location.pathname+location.search)}
+    return d.verified;
+  }catch(e){
+    if(v===version)k.note.textContent=(k.time?'Данные за '+k.time+'. ':'')+e.message;
+    return false;
+  }
+}
+async function load(manual=true){
+  const v=++version;
+  lastStart=Date.now();
+  refresh.disabled=true;
+  statusLine.textContent='Обновляем балансы…';
+  const results=await Promise.all(kids.map(k=>balances(k,v,manual||!!receipt)));
+  if(v!==version)return;
+  refresh.disabled=false;
+  statusLine.textContent=results.every(Boolean)?'Балансы сверены с историей.':'Не все данные обновились. Нажми «Обновить данные».';
+  kids.forEach(progress);
+}
+refresh.onclick=()=>load();
+window.addEventListener('pageshow',e=>{if(e.persisted)load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastStart>3000)load()});
+setInterval(()=>{if(!document.hidden&&!refresh.disabled&&Date.now()-lastStart>=55000)load(false)},60000);
+load();
 </script></html>
