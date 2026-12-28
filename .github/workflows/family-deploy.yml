@@ -60,17 +60,20 @@ jobs:
           node <<'NODE'
           const fs=require('node:fs');
           const html=fs.readFileSync('family/index.html','utf8');
-          const base=html.match(/href="(https:\/\/script.google.com\/macros\/s\/[^"]+?\/exec)\?mode=credit"/)[1];
+          const urls=Array.from(html.matchAll(/api:'(https:[^']+\/exec)'/g),m=>m[1]);
+          const code=fs.readFileSync('apps-script/family/Code.gs','utf8');
+          const reconcile=new Function(code+'\nreturn reconcile_;')();
           async function check(child){
             for(let attempt=0;attempt<4;attempt++){
               try{
                 const cb='familyCb'+Date.now()+'_1';
-                const r=await fetch(base+'?action=snapshot&child='+child+'&callback='+cb,{signal:AbortSignal.timeout(45000)});
+                const r=await fetch(urls[child==='artyom'?0:1]+'?action=getRewards&callback='+cb,{signal:AbortSignal.timeout(45000)});
                 const raw=(await r.text()).trim();
-                if(!raw.startsWith(cb+'('))throw Error('Missing callback');
-                const b=JSON.parse(raw.slice(cb.length+1,-2));
-                if(!b.ok || b.earned-b.spent!==b.pointsBalance) throw Error('Balance check failed');
+                if(!raw.startsWith(cb+'('))throw Error('Missing quiz callback');
+                const quiz=JSON.parse(raw.slice(cb.length+1,raw.lastIndexOf(')')));
                 const j=JSON.parse(fs.readFileSync('rewards/'+child+'-transactions.json'));
+                const b=reconcile(quiz,j);
+                if(!b.ok || b.earned-b.spent!==b.pointsBalance) throw Error('Balance check failed');
                 if(!b.history.some(t=>t.id===j.transactions.at(-1).id))throw Error('Missing latest entry');
                 console.log(child,'verified');return;
               }catch(e){console.log(child,'attempt',attempt+1,e.message.slice(0,30));}

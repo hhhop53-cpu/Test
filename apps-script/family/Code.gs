@@ -1,6 +1,5 @@
 const KIDS={artyom:{name:'Артём',api:'https://script.google.com/macros/s/AKfycby7h-mc--QERnZ_N62qBu2FbjmvOHRYYzFAMH0ziH3w1w3uVgPUM2_EVX2EEw4zzc7VPw/exec'},dasha:{name:'Даша',api:'https://script.google.com/macros/s/AKfycbzjiijPpMKBoR4FAU4rny_niASspsCXHqIN4bygEcLHNDopmyyr_aH6QPZkLEPWpHTmDw/exec'}};
 function doGet(e){
- if(e&&e.parameter&&e.parameter.action==='snapshot')return snapshot_(e.parameter);
  const page=HtmlService.createTemplateFromFile('Index');
  page.credit=!!(e && e.parameter && e.parameter.mode==='credit');
  return page.evaluate().setTitle('Семейный кабинет');
@@ -71,23 +70,4 @@ function parseRewards_(response){
  const m=response.getContentText().match(/^\s*familyCheck\((.*)\);?\s*$/s);
  if(!m)throw Error('Баланс недоступен');
  return JSON.parse(m[1]);
-}
-function snapshot_(q){
- const cb=String(q.callback||'');
- if(!/^familyCb\d+_\d+$/.test(cb))throw Error('Некорректный запрос');
- let out={ok:false,error:'Не удалось сверить баланс с журналом. Обнови данные ещё раз.'};
- try{
-   const url=journalUrl_(q.child),k=KIDS[q.child];
-   const token=PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-   const pair=UrlFetchApp.fetchAll([
-     {url:url+'?ref=main&v='+Date.now(),headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Cache-Control':'no-cache'}},
-     {url:rewardsUrl_(k)}
-   ]);
-   const journal=readJournal_(pair[0],k).j;
-   const result=reconcile_(parseRewards_(pair[1]),journal);
-   if(q.receipt&&!journal.transactions.some(t=>t.id===q.receipt))throw Error('Журнал обновляется');
-   result.history=result.history.slice(0,40);
-   out=result;
- }catch(err){console.warn('Family snapshot unavailable');}
- return ContentService.createTextOutput(cb+'('+JSON.stringify(out)+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
