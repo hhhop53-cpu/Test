@@ -1,7 +1,7 @@
 const SHEET_NAME = 'Результаты Артёма';
 const TEST_ID = 'active-passive-formula-a2plus-v1'; // legacy ID; old attempts remain intact
 const PROGRESS_KEY = 'ARTYOM_CURRENT_TEST_INDEX';
-const TOTAL_SETS = 155;
+const TOTAL_SETS = 165;
 const PENALTY_POINTS = 10;
 const PENALTY_START_SET = 11;
 const REWARD_POINTS = 80;
@@ -1759,7 +1759,64 @@ for (let n=136;n<=155;n++) {
   TEST_SETS.push({title:'English A2–B1 · Общее повторение · '+(n-135)+'/20',questions:[]});
 }
 
+const MOVEMENT_ = [["come to my house","прийти ко мне домой","Can you ___ after school?","приходить к говорящему"],["leave home","уйти из дома","I usually ___ at eight to catch the bus.","leave без from"],["exit the building","выйти из здания","Please ___ through the main doors.","exit без from"],["enter the room","войти в комнату","Knock before you ___.","enter без into"],["go out into a clearing","выйти на поляну","Follow the forest path and you will ___.","out into — из леса на открытое место"],["reach the top","дойти до вершины","Can we ___ before sunset?","reach без to"],["approach the dog","подойти к собаке","Ask the owner before you ___.","approach без to"],["go around the puddle","обойти лужу","To keep your shoes dry, ___.","around — вокруг"],["cross the street","перейти улицу","Look both ways before you ___.","cross без across"],["drop into a shop","зайти ненадолго в магазин","Let's ___ for some water.","drop into — ненадолго зайти"],["walk away from the fence","отойти от забора","The paint is wet. Please ___.","away from — прочь от"],["pass by the building site","пройти мимо стройки","On our way to school, we ___ every day.","pass by — пройти мимо"]];
+const DOT_WORDS_ = [["mysterious","таинственный","a mysterious letter","таинственное письмо"],["disappear","исчезнуть","disappear in the fog","исчезнуть в тумане"],["suddenly","внезапно","suddenly stop","внезапно остановиться"],["discover","обнаружить","discover a secret room","обнаружить тайную комнату"],["suspicious","подозрительный","a suspicious sound","подозрительный звук"],["note","записка","a strange note","странная записка"],["science museum","музей науки","visit a science museum","посетить музей науки"],["experiment","эксперимент","do an experiment","провести эксперимент"],["robot","робот","build a robot","собрать робота"],["key","ключ","lose a key","потерять ключ"],["find","найти","find a robot","найти робота"],["send","отправить","send a message","отправить сообщение"],["shore","берег","along the shore","вдоль берега"],["shelter","укрытие","look for shelter","искать укрытие"],["survive","выжить","survive a storm","пережить шторм"],["rescue","спасти","rescue a sailor","спасти моряка"],["signal","сигнал","send a signal","подать сигнал"],["island","остров","on an island","на острове"],["entrance","вход","the station entrance","вход на вокзал"],["passenger","пассажир","a train passenger","пассажир поезда"],["delay","задержка","a long delay","долгая задержка"],["investigate","расследовать","investigate a crime","расследовать преступление"],["destination","пункт назначения","our final destination","наш конечный пункт назначения"],["alone","в одиночестве","travel alone","путешествовать в одиночку"]];
+const DOT_CONTEXT_ = [["I ___ a strange note yesterday.","found","find","have found","finding","Yesterday указывает на Past Simple."],["What ___ you find under the desk yesterday?","did","do","were","have","Вопрос в Past Simple строим с did и начальной формой."],["We ___ home when we heard a strange sound.","were walking","was walking","walks","have walked","С we в Past Continuous нужна форма were."],["By the time I arrived, Max ___ the note. (Past Perfect)","had found","has found","have found","had find","Более раннее событие в прошлом — had + found."],["___ you ever seen a mysterious light?","Have","Has","Did","Were","Вопрос об опыте — Have you ever + V3?"],["The letter ___ very strange when I read it yesterday.","was","were","has","is","The letter — единственное число, в прошлом was."],["«Что ты делал в семь вечера?» What ___ you doing at seven yesterday evening?","were","was","did","have","С you выбираем were."],["I have never ___ such a strange sound.","heard","hear","hearing","hears","После have нужна третья форма hear — heard."],["The box was empty. ___, I heard a noise inside it. (Внезапно)","Suddenly","Usually","Slowly","Rarely","Suddenly — внезапно."],["A boy hid a letter and kept looking over his shoulder. He looked ___. (подозрительно)","suspicious","hungry","friendly","tired","После looked здесь нужно прилагательное suspicious."],["«Я ещё не открыл конверт». I ___ the envelope yet.","haven’t opened","didn’t opened","hasn’t opened","haven’t open","I haven’t + V3, в конце yet."],["Where did the strange man ___ last night?","go","went","gone","going","После did ставим go."],["Have you ever ___ an experiment?","done","did","do","doing","Do — did — done. После have выбираем done."],["Suddenly the robot ___ yesterday. (исчез)","disappeared","disappears","has disappeared","disappear","Завершённое событие вчера — Past Simple."],["Pixel ___ not sent the message yet.","has","have","is","does","Pixel — один робот, поэтому has."],["We ___ not sent the photo yet.","have","has","are","did","С we нужна форма have."],["What did Pixel ___ behind the door?","find","found","finding","finds","После did глагол стоит в начальной форме."],["The children ___ doing an experiment when the lights went out.","were","was","did","have","Children — множественное число."],["Pixel lost the key. Now he ___ open the door. (не может)","can’t","must","can","should","Can’t — не может."],["«Робот уже нашёл ключ». The robot has already ___ the key.","found","find","finding","finds","Find — found — found."],["___ the robot moving when you saw it?","Was","Were","Did","Has","Вопрос в Past Continuous — Was the robot moving?"],["We visited the science museum two days ___.","ago","since","yet","ever","Two days ago — два дня назад."],["Have you seen Pixel? — No, I ___.","haven’t","didn’t","don’t","wasn’t","В коротком ответе повторяем have."],["Pixel ___ the key while I was reading the instructions. (взял)","took","take","taken","has took","Take — took — taken. Здесь нужно прошедшее время."],["We ___ on the shore yesterday morning.","were","was","are","have","С we в прошлом ставим were."],["We walked ___ the shore. (вдоль)","along","under","into","above","Along the shore — вдоль берега."],["Have you ever been ___ an island?","on","at","to the","under","На острове — on an island."],["The sailor ___ a boy from the water yesterday. (спас)","rescued","rescues","has rescue","rescuing","Rescued — спас."],["By the time the storm began, we ___ shelter. (Past Perfect)","had found","have found","has found","had find","Had found — уже нашли к тому моменту."],["We hoped we ___ by a helicopter. (нас спасут)","would be rescued","would rescue","will rescued","would be rescue","Спасают нас — would be + V3."],["How did you ___ without clean water?","survive","survived","surviving","survives","После did ставим survive."],["The sailors have just ___ a signal.","sent","send","sending","sends","Send — sent — sent."],["What ___ the sailor see on the beach yesterday?","did","was","has","does","Вопрос о прошлом — did + see."],["The boat was far away, ___ we used a mirror to send a signal. (поэтому)","so","although","because","unless","So вводит следствие."],["While we ___ for shelter, it started to rain.","were looking","was looking","have looked","looks","Действие в процессе — were looking."],["«Они уже построили укрытие». They have already ___ a shelter.","built","build","building","builds","Build — built — built."],["Please wait ___ me at the entrance.","for","to","on","about","Ждать кого-то — wait for someone."],["What time did you arrive ___ the station?","at","to","on","into","С вокзалом употребляем arrive at."],["The train ___ delayed right now. (Поезд сейчас задержан.)","is","are","were","has","Один поезд, настоящее время — is delayed."],["Our train ___ delayed yesterday.","was","were","is","has","Вчера — was delayed."],["The passengers ___ waiting on the platform when I arrived.","were","was","has","did","Passengers — множественное число."],["___ the passenger got a ticket?","Has","Have","Is","Does","Один пассажир — Has the passenger got…?"],["How long ___ you been here? — For ten minutes.","have","has","did","are","How long have you been…? — Как долго ты уже…?"],["By the time we got to the station, the train ___ already left.","had","has","have","was","Поезд ушёл до нашего прихода — had left."],["Detective: Were you alone? — Witness: Yes, I ___.","was","were","did","am","В ответе меняем you were на I was."],["Detective: Who did you ___ near the entrance?","see","saw","seen","seeing","После did используем see."],["«Мы ждали поезд». We were waiting ___ the train.","for","to","with the","from","Wait for the train — ждать поезд."],["Detective: Where were you at six? — Выбери ответ о месте.","At the station.","At seven.","For an hour.","With my brother.","Where спрашивает о месте."]];
+const DOT_LESSONS_ = ['The Mysterious Adventure','Science Museum','The Mysterious Island','The Hidden Train Station'];
+function buildReview165_(setNumber,round) {
+  const block=setNumber-156;
+  const old=buildFullReviewQuestions_(146+block,round+2);
+  const items=[];
+  FULL_REVIEW_TOPICS_.forEach((name,i)=>{
+    const pool=old.filter(q=>q.type.startsWith(name+' · '));
+    const pick=(block+i+round)%2;
+    items.push(pool[pick]);
+    if(block>=5 && i===[3,6,7,10,11][block-5])items.push(pool[1-pick]);
+  });
+  function add(type,prompt,options,note){
+    const index=(items.length*7+round+block*3)%4;
+    const answer=options.shift();
+    options.splice(index,0,answer);
+    items.push(q_(type,prompt,...options,index,note));
+  }
+  const motionCount=block<8?4:3;
+  for(let i=0;i<motionCount;i++){
+    const n=((block<8?4*block:32+3*(block-8))+i+round*7)%48;
+    const k=(n*5)%12,mode=Math.floor(n/12);
+    const [en,ru,frame,hint]=MOVEMENT_[k];
+    const column=mode%2===0?0:1;
+    const prompt=['Как сказать по-английски: '+ru+'?', 'Что значит «'+en+'»?',
+      frame+' ('+ru+')', 'Что значит выделенная фраза? '+frame.replace('___','«'+en+'»')][mode];
+    const choices=[0,1,5,9].map(delta=>MOVEMENT_[(k+delta)%12][column]);
+    add('Глаголы движения',prompt,choices,en+' — '+ru+'. '+hint+'.');
+  }
+  const start=(block+round)%4;
+  for(let i=0;i<4;i++){
+    const lesson=(i+start)%4;
+    const n=(block+round*3+lesson*2)%12;
+    const base=lesson*6;
+    const k=n%6;
+    const col=n<6?2:3;
+    const word=DOT_WORDS_[base+k];
+    const prompt=col===2?'Переведи на английский: '+word[3]:'Переведи на русский: '+word[2];
+    add('Dot · '+DOT_LESSONS_[lesson],prompt,[0,1,3,5].map(d=>DOT_WORDS_[base+(k+d)%6][col]),
+      word[0]+' — '+word[1]+'. '+word[2]+' — '+word[3]+'.');
+  }
+  const count=25-items.length;
+  for(let i=0;i<count;i++){
+    const lesson=i===4?(block>=8?block-7:block%4):i;
+    const idx=lesson*12+((i===4?10+Number(block>=4):block)+round*5)%12;
+    const [prompt,a,b,c,d,explanation]=DOT_CONTEXT_[idx];
+    add('Dot · '+DOT_LESSONS_[lesson],prompt,[a,b,c,d],explanation);
+  }
+  return items.map((_,i)=>items[(i*7+block+round)%25]);
+}
+for(let n=156;n<=165;n++){
+  TEST_SETS.push({title:'English A2–B1 · Повторение, движение и Dot · '+(n-155)+'/10',questions:[]});
+}
+
 function buildSetQuestions_(setNumber) {
+ if(setNumber>=156)return buildReview165_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=136)return buildFullReviewQuestions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=126)return buildConditionals135Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
  if(setNumber>=116)return buildSkills125Questions_(setNumber,retryRoundForSet_(setNumber)).map((q,i)=>Object.assign({id:'q'+String(i+1).padStart(2,'0')},q));
@@ -2276,12 +2333,27 @@ function unlockSet136IfCompleted_(sheet, props) {
   if (completed) props.setProperty(PROGRESS_KEY,'135');
 }
 
+function unlockSet156IfCompleted_(sheet, props) {
+  if (props.getProperty(PROGRESS_KEY) !== '154') return;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const completed = sheet.getRange(2, 9, lastRow-1, 1).getValues().some(function(row) {
+    try {
+      const details = JSON.parse(String(row[0] || '{}'));
+      return details.student === 'Артём' && Number(details.setNumber) === 155 &&
+        details.verified === true && details.passed === true &&
+        Number(details.score) === 25 && Number(details.total) === 25;
+    } catch (ignore) { return false; }
+  });
+  if (completed) props.setProperty(PROGRESS_KEY,'155');
+}
+
 function currentSetPayload_() {
   const props = PropertiesService.getScriptProperties();
-  if (props.getProperty(PROGRESS_KEY) === '134') {
+  if (['134','154'].includes(props.getProperty(PROGRESS_KEY))) {
     const lock = LockService.getScriptLock();
     lock.waitLock(15000);
-    try { unlockSet136IfCompleted_(getOrCreateSheet_(),props); }
+    try { const sheet=getOrCreateSheet_(); unlockSet136IfCompleted_(sheet,props); unlockSet156IfCompleted_(sheet,props); }
     finally { lock.releaseLock(); }
   }
   if (props.getProperty(PROGRESS_KEY) === '114' || shouldStartConditionalsBlock_(props)) {
@@ -2416,6 +2488,7 @@ function verifyAndSave_(data) {
     advanceToSkillsBlock_(props);
     startConditionalsBlock_(props);
     unlockSet136IfCompleted_(sheet,props);
+    unlockSet156IfCompleted_(sheet,props);
     const rewardBefore = rewardStatusFromSheet_(sheet, epoch);
     const lastRow = sheet.getLastRow();
 

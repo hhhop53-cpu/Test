@@ -98,7 +98,7 @@ const phrasalContext = {
 };
 vm.createContext(phrasalContext);
 vm.runInContext(source,phrasalContext,{timeout:5000});
-if(vm.runInContext('TEST_SETS.length===155 && TOTAL_SETS===155',phrasalContext)!==true)throw Error('Expected 155 complete sets');
+if(vm.runInContext('TEST_SETS.length===165 && TOTAL_SETS===165',phrasalContext)!==true)throw Error('Expected 165 complete sets');
 const phraseCoverage = new Set();
 const expectedWords = [
   'wake up','get up','turn on','look for','put on',
@@ -282,3 +282,19 @@ for(let set=136;set<=155;set++) {
   }
 }
 if(fullReviewSignatures.size!==20)throw Error('Expected twenty distinct full review sets');
+
+const totals165=[0,0,0],fresh165=new Set();
+for(let set=156;set<=165;set++){
+ const variants=new Set();
+ for(let round=0;round<30;round++){
+  const qs=vm.runInContext('buildReview165_('+set+','+round+')',phrasalContext);
+  const a=qs.filter(q=>q.type==='Глаголы движения').length,b=qs.filter(q=>q.type.startsWith('Dot · ')).length;
+  if(qs.length!==25||new Set(qs.map(q=>q.prompt)).size!==25||qs.some(q=>new Set(q.options).size!==4||!q.options[q.correctIndex]||!q.explanation)
+    ||fullReviewTopics.some(topic=>!qs.some(q=>q.type.startsWith(topic+' · ')))||a<3||a>4||b<8||b>9)throw Error('Bad mix '+set+' '+round);
+  variants.add(JSON.stringify(qs.map(q=>q.prompt)));
+  if(!round){totals165[0]+=25-a-b;totals165[1]+=a;totals165[2]+=b;qs.slice().filter(q=>q.type==='Глаголы движения'||q.type.startsWith('Dot · ')).forEach(q=>fresh165.add(q.prompt));}
+ }
+ if(variants.size!==30)throw Error('Retry repeated');
+}
+if(totals165.join()!=='125,38,87'||fresh165.size!==125)throw Error(totals165+' unique '+fresh165.size);
+console.log('Verified 125 review, 38 movement and 87 Dot questions.');
