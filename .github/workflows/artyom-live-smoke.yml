@@ -31,7 +31,7 @@ jobs:
           if not payload.get('ok'):
               raise RuntimeError('Live test API returned an error: ' + str(payload.get('error', 'unknown')))
           questions = payload.get('questions', [])
-          if len(questions) not in (15, 16):
+          if len(questions) != 25:
               raise RuntimeError('Unexpected live test question count.')
           prompts = [str(q.get('prompt', '')) for q in questions]
           ids = [q.get('id') for q in questions]
@@ -41,6 +41,13 @@ jobs:
               raise RuntimeError('Live test is exposing answer keys.')
           print('PASS live server: set %s/%s, %s unique questions, no answer keys.' %
                 (payload.get('setNumber'),payload.get('totalSets'),len(questions)))
+          if payload['setNumber']>=156:
+              print('Dot:',sum(q['type'].startswith('Dot · ') for q in questions),'Movement:',sum(q['type']=='Глаголы движения' for q in questions))
+          params=urllib.parse.urlencode({'action':'getRewards','callback':'verifyRewards'})
+          with urllib.request.urlopen(url+'?'+params,timeout=60) as r:
+              raw=r.read().decode()
+          data=json.loads(raw[raw.index('(')+1:raw.rindex(')')])
+          print('Latest awarded test:',next((t['reason'] for t in data['history'] if t['type']=='earn'),'none'))
           PY
       - name: Verify GitHub Pages test loads
         run: |
@@ -49,7 +56,7 @@ jobs:
           req = Request('https://hhhop53-cpu.github.io/Test/',headers={'User-Agent':'ArtyomSmokeCheck/1.0'})
           with urlopen(req, timeout=45) as r:
               page = r.read(200000).decode('utf-8')
-          if "loadCurrentTest()" not in page or "![15, 16].includes(response.questions.length)" not in page:
+          if "loadCurrentTest()" not in page or "response.questions.length !== 25" not in page:
               raise RuntimeError('Published quiz page is missing the updated test loader.')
           print('PASS published GitHub Pages quiz HTML.')
           PY
