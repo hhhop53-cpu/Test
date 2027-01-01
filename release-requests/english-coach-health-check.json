@@ -1,5 +1,5 @@
 {
   "action": "read_only_english_coach_status",
-  "date": "2026-11-28",
-  "run": "second-diagnosis-same-day"
+  "date": "2027-01-01",
+  "run": "check-reminder-trigger"
 }
